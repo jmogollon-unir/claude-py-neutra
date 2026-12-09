@@ -12,6 +12,13 @@ from ticketflow.services.email import InMemoryEmailSender
 API = "/api/v1/auth"
 EMAIL = "client@example.com"
 PASSWORD = "Client-Demo-2026"
+ADMIN = ("admin@example.com", "Admin-Demo-2026")
+ORG_ADMIN = ("orgadmin@example.com", "OrgAdmin-Demo-2026")
+AGENT = ("agent@example.com", "Agent-Demo-2026")
+CLIENT = (EMAIL, PASSWORD)
+OTHER_ORG_ADMIN = ("orgadmin@example.org", "OrgAdmin-Demo-2026")
+# Ids given by the fixtures.
+ACME, GLOBEX = 1, 2
 
 
 class FakeClock(Clock):
@@ -60,3 +67,19 @@ def request_code(client: TestClient, mailbox: InMemoryEmailSender, email: str = 
 
 def code_in(mailbox: InMemoryEmailSender) -> str:
     return re.search(r"código de recuperación es: (\w+)", mailbox.outbox[-1].body).group(1)
+
+
+def me(client: TestClient, account: tuple[str, str]) -> dict:
+    return client.get(f"{API}/me", headers=bearer(client, *account)).json()
+
+
+def invite(client: TestClient, email: str, role: str = "agent", organization_id: int = ACME, by=ORG_ADMIN):
+    return client.post(
+        f"/api/v1/organizations/{organization_id}/invitations",
+        json={"email": email, "role": role},
+        headers=bearer(client, *by),
+    )
+
+
+def token_in(mailbox: InMemoryEmailSender) -> str:
+    return re.search(r"/app/invitations/accept\?token=([\w-]+)", mailbox.outbox[-1].body).group(1)

@@ -1,10 +1,7 @@
-from typing import Annotated
+from fastapi import APIRouter, Response, status
 
-from fastapi import APIRouter, Depends, Response, status
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-
-from ticketflow.errors import NotAuthenticated
-from ticketflow.models import AuthSession, User
+from ticketflow.models import User
+from ticketflow.routers.api.dependencies import CurrentAuth, CurrentUser
 from ticketflow.routers.dependencies import AuthServiceDep
 from ticketflow.schemas.auth import (
     LoginRequest,
@@ -17,19 +14,6 @@ from ticketflow.schemas.auth import (
 from ticketflow.schemas.user import UserRead
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
-bearer = HTTPBearer(auto_error=False)
-
-
-def get_current_auth(
-    service: AuthServiceDep,
-    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
-) -> tuple[User, AuthSession]:
-    if credentials is None:
-        raise NotAuthenticated
-    return service.authenticate(credentials.credentials)
-
-
-CurrentAuth = Annotated[tuple[User, AuthSession], Depends(get_current_auth)]
 
 
 @router.post("/register", response_model=UserRead, status_code=status.HTTP_201_CREATED)
@@ -49,8 +33,8 @@ def logout(current: CurrentAuth, service: AuthServiceDep) -> None:
 
 
 @router.get("/me", response_model=UserRead)
-def me(current: CurrentAuth) -> User:
-    return current[0]
+def me(user: CurrentUser) -> User:
+    return user
 
 
 @router.post("/password-recovery", response_model=MessageResponse, status_code=status.HTTP_202_ACCEPTED)

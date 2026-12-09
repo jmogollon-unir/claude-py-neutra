@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Aceptar invitación{% endblock %}
+{% block content %}
+<h1>Aceptar invitación</h1>
+<p>Te han invitado a <strong>{{ invitation.organization.name }}</strong> como {{ role_labels[invitation.role] }}, con el correo {{ invitation.email }}.</p>
+<form method="post" action="/app/invitations/accept">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="token" value="{{ token }}">
+  <label for="full_name">Nombre</label>
+  <input id="full_name" name="full_name" value="{{ full_name or '' }}" maxlength="120" autocomplete="name" required>
+  <label for="password">Contraseña (mínimo 8 caracteres)</label>
+  <input id="password" name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required>
+  <button type="submit">Aceptar</button>
+</form>
+{% endblock %}

@@ -5,8 +5,10 @@
 <dl>
   <dt>Correo</dt><dd>{{ user.email }}</dd>
   <dt>Rol</dt>
-  <dd>{{ {"admin": "Administrador global", "org_admin": "Administrador de organización", "agent": "Agente de soporte", "client": "Cliente"}[user.role] }}</dd>
+  <dd>{{ role_labels[user.role] }}</dd>
+  {% if user.organization %}<dt>Organización</dt><dd>{{ user.organization.name }}</dd>{% endif %}
 </dl>
+{% if user.role in (Role.ADMIN, Role.ORG_ADMIN) %}<p><a href="/app/users">Gestionar usuarios</a></p>{% endif %}
 <form method="post" action="/app/logout">
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
   <button type="submit">Cerrar sesión</button>

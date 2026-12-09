@@ -6,15 +6,19 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from ticketflow.clock import Clock
 from ticketflow.config import Settings
 from ticketflow.database import Database
-from ticketflow.errors import DomainError
+from ticketflow.errors import DomainError, NotAuthenticated
 from ticketflow.routers.api import auth as api_auth
+from ticketflow.routers.api import organizations as api_organizations
+from ticketflow.routers.api import users as api_users
 from ticketflow.routers.web import auth as web_auth
+from ticketflow.routers.web import users as web_users
+from ticketflow.routers.web.common import redirect, render
 from ticketflow.security import PasswordHasher
 from ticketflow.services.email import EmailSender, InMemoryEmailSender
 from ticketflow.services.fixtures import load_fixtures
@@ -31,13 +35,15 @@ def create_app(
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         database = Database()
-        database.create_schema()
-        if settings.load_fixtures:
-            with database.session() as session:
-                load_fixtures(session, settings.fixtures_dir, app.state.password_hasher, clock)
-        app.state.database = database
-        yield
-        database.dispose()
+        try:
+            database.create_schema()
+            if settings.load_fixtures:
+                with database.session() as session:
+                    load_fixtures(session, settings.fixtures_dir, app.state.password_hasher, clock)
+            app.state.database = database
+            yield
+        finally:
+            database.dispose()
 
     app = FastAPI(title="TicketFlow", version="0.1.0", lifespan=lifespan)
     app.state.settings = settings
@@ -48,12 +54,20 @@ def create_app(
     app.add_exception_handler(DomainError, _handle_domain_error)
     app.add_exception_handler(RequestValidationError, _handle_validation_error)
     app.include_router(api_auth.router)
+    app.include_router(api_organizations.router)
+    app.include_router(api_users.router)
     app.include_router(web_auth.router)
+    app.include_router(web_users.router)
     app.mount("/app/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
     return app
 
 
-async def _handle_domain_error(_request: Request, error: DomainError) -> JSONResponse:
+async def _handle_domain_error(request: Request, error: DomainError) -> Response:
+    path = request.url.path
+    if path == "/app" or path.startswith("/app/"):
+        if isinstance(error, NotAuthenticated):
+            return redirect("/app/login")
+        return render(request, "error.html", error.status_code, errors=[error.message])
     headers = {"WWW-Authenticate": "Bearer"} if error.status_code == status.HTTP_401_UNAUTHORIZED else None
     return JSONResponse({"detail": error.message}, status_code=error.status_code, headers=headers)
 

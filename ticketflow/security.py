@@ -1,4 +1,4 @@
-"""Password hashing, access tokens and recovery codes."""
+"""Password hashing, access tokens, recovery codes and invitation tokens."""
 
 import hashlib
 import hmac
@@ -58,6 +58,14 @@ def decode_access_token(secret_key: str, token: str, now: datetime) -> str | Non
     if claims["exp"] <= now.timestamp():
         return None
     return claims["jti"]
+
+
+def generate_invitation_token() -> str:
+    return secrets.token_urlsafe(32)
+
+
+def hash_invitation_token(secret_key: str, token: str) -> str:
+    return hmac.new(secret_key.encode(), f"invitation:{token}".encode(), hashlib.sha256).hexdigest()
 
 
 def generate_reset_code() -> str:

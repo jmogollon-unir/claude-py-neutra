@@ -19,6 +19,9 @@ class Settings(BaseModel):
     access_token_ttl_minutes: int = Field(default=60, ge=1)
     reset_code_ttl_minutes: int = Field(default=15, ge=1)
     reset_code_max_attempts: int = Field(default=5, ge=1)
+    invitation_ttl_hours: int = Field(default=72, ge=1)
+    # Base of the links sent by email. Never taken from the request, whose Host header can be forged.
+    public_base_url: str = Field(default="http://127.0.0.1:8000", pattern=r"^https?://[^\s?#]+$")
     fixtures_dir: Path = DEFAULT_FIXTURES_DIR
     load_fixtures: bool = True
     cookie_secure: bool = False

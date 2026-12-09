@@ -15,7 +15,8 @@ def test_register_creates_a_client_without_exposing_the_password(client):
     assert body["email"] == "nueva@example.com"
     assert body["full_name"] == "Nuria Nueva"
     assert body["role"] == "client"
-    assert set(body) == {"id", "email", "full_name", "role", "created_at"}
+    assert body["organization_id"] is None
+    assert set(body) == {"id", "email", "full_name", "role", "organization_id", "is_active", "created_at"}
     assert login(client, "NUEVA@example.com", NEW_USER["password"]).status_code == 200
 
 

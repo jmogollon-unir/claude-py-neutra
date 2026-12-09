@@ -51,6 +51,7 @@ class AuthService:
             full_name=data.full_name,
             password_hash=self._hasher.hash(data.password),
             role=Role.CLIENT,
+            organization=None,
             created_at=self._clock.now(),
         )
         self._users.add(user)
@@ -60,7 +61,7 @@ class AuthService:
     def login(self, data: LoginRequest) -> TokenResponse:
         user = self._users.get_by_email(data.email)
         password_hash = user.password_hash if user else self._hasher.dummy_hash
-        if not self._hasher.verify(data.password, password_hash) or user is None:
+        if not self._hasher.verify(data.password, password_hash) or user is None or not user.can_sign_in:
             raise InvalidCredentials
 
         now = self._clock.now()
@@ -78,7 +79,7 @@ class AuthService:
         if auth_session is None or auth_session.revoked_at is not None or auth_session.expires_at <= now:
             raise NotAuthenticated
         user = self._users.get(auth_session.user_id)
-        if user is None:
+        if user is None or not user.can_sign_in:
             raise NotAuthenticated
         return user, auth_session
 
@@ -89,7 +90,7 @@ class AuthService:
     def request_password_reset(self, email: str) -> None:
         """Send a code if the account exists. Callers must not reveal whether it does."""
         user = self._users.get_by_email(email)
-        if user is None:
+        if user is None or not user.can_sign_in:
             return
         now = self._clock.now()
         ttl = self._settings.reset_code_ttl_minutes
@@ -122,6 +123,7 @@ class AuthService:
         code = self._reset_codes.get_unused_for_user(user.id) if user else None
         if (
             user is None
+            or not user.can_sign_in
             or code is None
             or code.expires_at <= now
             or code.attempts >= self._settings.reset_code_max_attempts

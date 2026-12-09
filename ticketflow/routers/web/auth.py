@@ -1,67 +1,26 @@
 """Server-rendered authentication pages."""
 
-from pathlib import Path
-from typing import Annotated, Any
-
-from fastapi import APIRouter, Depends, Form, Request, status
-from fastapi.responses import HTMLResponse, RedirectResponse
-from fastapi.templating import Jinja2Templates
-from pydantic import BaseModel, ValidationError
+from fastapi import APIRouter, Request, status
 
 from ticketflow.errors import DomainError, NotAuthenticated
 from ticketflow.routers.dependencies import AuthServiceDep
-from ticketflow.routers.web.csrf import CSRF_COOKIE, csrf_token_for, verify_csrf
+from ticketflow.routers.web.common import (
+    SESSION_COOKIE,
+    FormField,
+    Protected,
+    WebUser,
+    cookie_options,
+    parse_form,
+    redirect,
+    render,
+)
 from ticketflow.schemas.auth import LoginRequest, PasswordRecoveryRequest, PasswordResetRequest, RegisterRequest
 
-SESSION_COOKIE = "ticketflow_session"
-FIELD_ERRORS = {
-    "email": "Introduce un correo válido.",
-    "full_name": "El nombre es obligatorio (máximo 120 caracteres).",
-    "password": "La contraseña debe tener entre 8 y 128 caracteres.",
-    "new_password": "La nueva contraseña debe tener entre 8 y 128 caracteres.",
-    "code": "Introduce el código que has recibido.",
-}
-
 router = APIRouter(prefix="/app", include_in_schema=False)
-templates = Jinja2Templates(directory=Path(__file__).resolve().parents[2] / "templates")
-
-FormField = Annotated[str, Form()]
-Protected = [Depends(verify_csrf)]
-
-
-def render(request: Request, name: str, status_code: int = 200, **context: Any) -> HTMLResponse:
-    token = csrf_token_for(request)
-    response = templates.TemplateResponse(
-        request, name, {"csrf_token": token, **context}, status_code=status_code
-    )
-    response.headers["Cache-Control"] = "no-store"
-    response.set_cookie(CSRF_COOKIE, token, **_cookie_options(request))
-    return response
-
-
-def _cookie_options(request: Request) -> dict[str, Any]:
-    secure = request.app.state.settings.cookie_secure
-    return {"httponly": True, "samesite": "lax", "secure": secure, "path": "/app"}
-
-
-def redirect(url: str) -> RedirectResponse:
-    return RedirectResponse(url, status_code=status.HTTP_303_SEE_OTHER)
-
-
-def parse_form[T: BaseModel](model: type[T], **values: str) -> tuple[T | None, list[str]]:
-    try:
-        return model.model_validate(values), []
-    except ValidationError as error:
-        fields = dict.fromkeys(str(item["loc"][0]) for item in error.errors())
-        return None, [FIELD_ERRORS[field] for field in fields]
 
 
 @router.get("")
-def home(request: Request, service: AuthServiceDep):
-    try:
-        user, _ = service.authenticate(request.cookies.get(SESSION_COOKIE, ""))
-    except NotAuthenticated:
-        return redirect("/app/login")
+def home(request: Request, user: WebUser):
     return render(request, "home.html", user=user)
 
 
@@ -90,12 +49,14 @@ def register(
 
 
 @router.get("/login")
-def login_page(request: Request, registered: bool = False, reset: bool = False):
+def login_page(request: Request, registered: bool = False, reset: bool = False, activated: bool = False):
     notice = None
     if registered:
         notice = "Cuenta creada. Ya puedes iniciar sesión."
     elif reset:
         notice = "Contraseña actualizada. Inicia sesión con la nueva."
+    elif activated:
+        notice = "Invitación aceptada. Ya puedes iniciar sesión."
     return render(request, "login.html", notice=notice)
 
 
@@ -111,7 +72,7 @@ def login(request: Request, service: AuthServiceDep, email: FormField = "", pass
         else:
             response = redirect("/app")
             response.set_cookie(
-                SESSION_COOKIE, token.access_token, max_age=token.expires_in, **_cookie_options(request)
+                SESSION_COOKIE, token.access_token, max_age=token.expires_in, **cookie_options(request)
             )
             return response
     return render(request, "login.html", status_code, errors=errors, email=email)
@@ -125,7 +86,7 @@ def logout(request: Request, service: AuthServiceDep):
     except NotAuthenticated:
         pass  # An expired session still has to have its cookie removed.
     response = redirect("/app/login")
-    response.delete_cookie(SESSION_COOKIE, **_cookie_options(request))
+    response.delete_cookie(SESSION_COOKIE, **cookie_options(request))
     return response
 
 

@@ -1,6 +1,8 @@
 [
   {"email": "admin@example.com", "full_name": "Ada Administradora", "password": "Admin-Demo-2026", "role": "admin"},
-  {"email": "orgadmin@example.com", "full_name": "Óscar Organizador", "password": "OrgAdmin-Demo-2026", "role": "org_admin"},
-  {"email": "agent@example.com", "full_name": "Alicia Agente", "password": "Agent-Demo-2026", "role": "agent"},
-  {"email": "client@example.com", "full_name": "Carlos Cliente", "password": "Client-Demo-2026", "role": "client"}
+  {"email": "orgadmin@example.com", "full_name": "Óscar Organizador", "password": "OrgAdmin-Demo-2026", "role": "org_admin", "organization": "Acme Soporte"},
+  {"email": "agent@example.com", "full_name": "Alicia Agente", "password": "Agent-Demo-2026", "role": "agent", "organization": "Acme Soporte"},
+  {"email": "client@example.com", "full_name": "Carlos Cliente", "password": "Client-Demo-2026", "role": "client", "organization": "Acme Soporte"},
+  {"email": "orgadmin@example.org", "full_name": "Gloria Gestora", "password": "OrgAdmin-Demo-2026", "role": "org_admin", "organization": "Globex"},
+  {"email": "client@example.org", "full_name": "Gonzalo Cliente", "password": "Client-Demo-2026", "role": "client", "organization": "Globex"}
 ]

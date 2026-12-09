@@ -1,9 +1,9 @@
 from datetime import datetime
 
-from sqlalchemy import update
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from ticketflow.models import AuthSession
+from ticketflow.models import AuthSession, User
 
 
 class AuthSessionRepository:
@@ -20,5 +20,13 @@ class AuthSessionRepository:
         self._session.execute(
             update(AuthSession)
             .where(AuthSession.user_id == user_id, AuthSession.revoked_at.is_(None))
+            .values(revoked_at=now)
+        )
+
+    def revoke_all_for_organization(self, organization_id: int, now: datetime) -> None:
+        members = select(User.id).where(User.organization_id == organization_id)
+        self._session.execute(
+            update(AuthSession)
+            .where(AuthSession.user_id.in_(members), AuthSession.revoked_at.is_(None))
             .values(revoked_at=now)
         )
