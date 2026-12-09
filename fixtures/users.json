@@ -1,0 +1,6 @@
+[
+  {"email": "admin@example.com", "full_name": "Ada Administradora", "password": "Admin-Demo-2026", "role": "admin"},
+  {"email": "orgadmin@example.com", "full_name": "Óscar Organizador", "password": "OrgAdmin-Demo-2026", "role": "org_admin"},
+  {"email": "agent@example.com", "full_name": "Alicia Agente", "password": "Agent-Demo-2026", "role": "agent"},
+  {"email": "client@example.com", "full_name": "Carlos Cliente", "password": "Client-Demo-2026", "role": "client"}
+]
