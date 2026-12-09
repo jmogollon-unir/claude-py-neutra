@@ -8,9 +8,10 @@ from sqlalchemy.orm import Session
 from ticketflow.clock import Clock
 from ticketflow.errors import ExportTooLarge
 from ticketflow.labels import PRIORITY_LABELS, STATUS_LABELS
-from ticketflow.models import Ticket, User
+from ticketflow.models import AuditAction, Ticket, User
 from ticketflow.repositories.tickets import TicketRepository
 from ticketflow.schemas.export import ExportFormat, MonthlyReportExportQuery, TicketExportQuery
+from ticketflow.services.audit import AuditRecorder
 from ticketflow.services.renderers import render_csv, render_pdf, render_zip
 from ticketflow.services.reports import ReportService
 from ticketflow.services.tickets import scope_of
@@ -46,7 +47,9 @@ class ExportFile:
 
 class ExportService:
     def __init__(self, session: Session, clock: Clock, max_rows: int) -> None:
+        self._session = session
         self._clock = clock
+        self._audit = AuditRecorder(session, clock)
         self._max_rows = max_rows
         self._tickets = TicketRepository(session)
         self._reports = ReportService(session)
@@ -78,7 +81,12 @@ class ExportService:
             )
 
         name = query.filename or f"tickets-{self._clock.now():%Y-%m-%d}"
-        return _build(query.format, name, as_csv, as_pdf)
+        file = _build(query.format, name, as_csv, as_pdf)
+        filters = query.model_dump(mode="json", exclude={"format", "filename"}, exclude_defaults=True)
+        self._record(
+            AuditAction.TICKETS_EXPORTED, actor, file, {"filters": filters, "count": len(tickets)}
+        )
+        return file
 
     def monthly_report(self, actor: User, query: MonthlyReportExportQuery) -> ExportFile:
         report = self._reports.monthly(actor, query.month, query.organization_id)
@@ -101,7 +109,23 @@ class ExportService:
             )
 
         name = query.filename or f"informe-mensual-{report.month}"
-        return _build(query.format, name, as_csv, as_pdf)
+        file = _build(query.format, name, as_csv, as_pdf)
+        self._record(
+            AuditAction.REPORT_EXPORTED,
+            actor,
+            file,
+            {"month": query.month, "organization_id": query.organization_id},
+        )
+        return file
+
+    def _record(self, action: AuditAction, actor: User, file: ExportFile, data: dict) -> None:
+        self._audit.record(
+            action,
+            actor,
+            organization_id=actor.organization_id,
+            data={"file": file.name, **data},
+        )
+        self._session.commit()
 
 
 def _build(

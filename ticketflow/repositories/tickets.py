@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 
-from sqlalchemy import ColumnElement, Select, case, func, or_, select, update
+from sqlalchemy import ColumnElement, Select, case, func, or_, select
 from sqlalchemy.orm import Session
 
 from ticketflow.models import Ticket, TicketPriority, TicketStatus, TicketTag, User
@@ -106,13 +106,11 @@ class TicketRepository:
         statement = select(Ticket.status, func.count()).where(*scope.conditions()).group_by(Ticket.status)
         return dict(self._session.execute(statement).all())
 
-    def release_unfinished(self, assignee_id: int, now: datetime) -> None:
-        """Unassign the pending tickets of someone who can no longer work on them."""
-        self._session.execute(
-            update(Ticket)
-            .where(Ticket.assignee_id == assignee_id, Ticket.status.not_in(FINISHED_STATUSES))
-            .values(assignee_id=None, updated_at=now)
+    def find_unfinished(self, assignee_id: int) -> list[Ticket]:
+        statement = select(Ticket).where(
+            Ticket.assignee_id == assignee_id, Ticket.status.not_in(FINISHED_STATUSES)
         )
+        return list(self._session.scalars(statement))
 
 
 def _ordered(scope: TicketScope, filters: TicketFilters) -> Select[tuple[Ticket]]:

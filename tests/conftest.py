@@ -91,3 +91,16 @@ def join(client: TestClient, mailbox: InMemoryEmailSender, email: str, role: str
     payload = {"token": token_in(mailbox), "full_name": email.split("@")[0], "password": "una-clave-larga"}
     assert client.post("/api/v1/invitations/accept", json=payload).status_code == 200
     return email, "una-clave-larga"
+
+
+def audit(client: TestClient, account=ADMIN, **params) -> list[dict]:
+    """Audit entries, oldest first."""
+    response = client.get("/api/v1/audit", params={"page_size": 100, **params}, headers=bearer(client, *account))
+    assert response.status_code == 200, response.text
+    return response.json()["items"][::-1]
+
+
+def notifications(client: TestClient, account) -> list[dict]:
+    response = client.get("/api/v1/notifications", headers=bearer(client, *account))
+    assert response.status_code == 200, response.text
+    return response.json()["items"]

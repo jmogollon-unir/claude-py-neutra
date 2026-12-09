@@ -29,7 +29,7 @@ def login(data: LoginRequest, service: AuthServiceDep, response: Response) -> To
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 def logout(current: CurrentAuth, service: AuthServiceDep) -> None:
-    service.logout(current[1])
+    service.logout(*current)
 
 
 @router.get("/me", response_model=UserRead)

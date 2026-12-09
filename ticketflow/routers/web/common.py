@@ -41,6 +41,10 @@ FIELD_ERRORS = {
     "format": "Elige un formato: CSV, PDF o ZIP.",
     "filename": "El nombre solo admite letras, números, espacios, guiones y puntos intermedios (máximo 100).",
     "month": "Elige un mes válido (AAAA-MM).",
+    "action": "Elige una acción válida.",
+    "actor": "El correo es demasiado largo.",
+    "date_from": "La fecha inicial no es válida.",
+    "date_to": "La fecha final no es válida o es anterior a la inicial.",
 }
 
 templates = Jinja2Templates(directory=Path(__file__).resolve().parents[2] / "templates")

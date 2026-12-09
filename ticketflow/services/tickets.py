@@ -13,7 +13,7 @@ from ticketflow.errors import (
     TicketClosed,
     TicketNotFound,
 )
-from ticketflow.models import Role, Ticket, TicketStatus, User
+from ticketflow.models import AuditAction, Role, Ticket, TicketStatus, User
 from ticketflow.repositories.organizations import OrganizationRepository
 from ticketflow.repositories.tickets import TicketRepository, TicketScope
 from ticketflow.repositories.users import UserRepository
@@ -24,6 +24,9 @@ from ticketflow.schemas.ticket import (
     TicketQuery,
     TicketUpdate,
 )
+from ticketflow.services.audit import AuditRecorder
+from ticketflow.services.email import EmailSender
+from ticketflow.services.notifications import Notifier
 
 STAFF_ROLES = (Role.ADMIN, Role.ORG_ADMIN, Role.AGENT)
 DELETE_ROLES = (Role.ADMIN, Role.ORG_ADMIN)
@@ -38,6 +41,11 @@ def can_edit(actor: User, ticket: Ticket) -> bool:
     return is_staff(actor) or ticket.status != TicketStatus.CLOSED
 
 
+def _snapshot(ticket: Ticket) -> dict:
+    fields = ("title", "description", "priority", "status", "category", "tags", "assignee_id")
+    return {name: getattr(ticket, name) for name in fields}
+
+
 def scope_of(actor: User) -> TicketScope:
     if actor.role == Role.ADMIN:
         return TicketScope(organization_id=None, creator_id=None)
@@ -49,9 +57,11 @@ def scope_of(actor: User) -> TicketScope:
 
 
 class TicketService:
-    def __init__(self, session: Session, clock: Clock) -> None:
+    def __init__(self, session: Session, clock: Clock, email_sender: EmailSender) -> None:
         self._session = session
         self._clock = clock
+        self._audit = AuditRecorder(session, clock)
+        self._notifier = Notifier(session, clock, email_sender)
         self._tickets = TicketRepository(session)
         self._users = UserRepository(session)
         self._organizations = OrganizationRepository(session)
@@ -74,6 +84,8 @@ class TicketService:
         )
         ticket.set_tags(data.tags)
         self._tickets.add(ticket)
+        self._session.flush()
+        self._record(AuditAction.TICKET_CREATED, actor, ticket, _snapshot(ticket))
         self._session.commit()
         return ticket
 
@@ -115,27 +127,57 @@ class TicketService:
             assignee = self._agent_of(ticket.organization_id, assignment.assignee_id)
 
         fields = changes.model_dump(exclude_unset=True) if changes else {}
-        if not fields and status is None and assignment is None:
-            return ticket
-        if "tags" in fields:
-            ticket.set_tags(fields.pop("tags"))
-        for name, value in fields.items():
-            setattr(ticket, name, value)
-        if status is not None and status != ticket.status:
-            ticket.closed_at = self._clock.now() if status == TicketStatus.CLOSED else None
-            ticket.status = status
+        if status is not None:
+            fields["status"] = status
         if assignment is not None:
-            ticket.assignee = assignee
-        ticket.updated_at = self._clock.now()
+            fields["assignee_id"] = assignment.assignee_id
+        # Only what really changes is applied, recorded and notified.
+        diff = {
+            name: {"from": getattr(ticket, name), "to": value}
+            for name, value in ((n, sorted(set(v)) if n == "tags" else v) for n, v in fields.items())
+            if getattr(ticket, name) != value
+        }
+        if not diff:
+            return ticket
+
+        previous_status = ticket.status
+        for name, change in diff.items():
+            if name == "tags":
+                ticket.set_tags(change["to"])
+            elif name == "assignee_id":
+                ticket.assignee = assignee
+                ticket.assignee_id = change["to"]
+            else:
+                setattr(ticket, name, change["to"])
+        now = self._clock.now()
+        if "status" in diff:
+            ticket.closed_at = now if ticket.status == TicketStatus.CLOSED else None
+            self._notifier.ticket_status_changed(ticket, previous_status, actor)
+        if "assignee_id" in diff and ticket.assignee is not None:
+            self._notifier.ticket_assigned(ticket, actor)
+        ticket.updated_at = now
+        self._record(AuditAction.TICKET_UPDATED, actor, ticket, {"changes": diff})
         self._session.commit()
+        self._notifier.deliver()
         return ticket
 
     def delete(self, actor: User, ticket_id: int) -> None:
         ticket = self.get(actor, ticket_id)
         if actor.role not in DELETE_ROLES:
             raise Forbidden
+        self._record(AuditAction.TICKET_DELETED, actor, ticket, _snapshot(ticket))
         self._tickets.delete(ticket)
         self._session.commit()
+
+    def _record(self, action: AuditAction, actor: User, ticket: Ticket, data: dict) -> None:
+        self._audit.record(
+            action,
+            actor,
+            organization_id=ticket.organization_id,
+            entity_type="ticket",
+            entity_id=ticket.id,
+            data=data,
+        )
 
     def assignable_agents(self, actor: User, organization_id: int) -> list[User]:
         if not is_staff(actor):

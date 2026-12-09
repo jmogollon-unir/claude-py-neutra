@@ -20,6 +20,8 @@ class Database:
             "sqlite://",
             connect_args={"check_same_thread": False},
             poolclass=StaticPool,
+            # Keeps values such as password hashes out of error messages, and so out of the log.
+            hide_parameters=True,
         )
         event.listen(self.engine, "connect", _prepare_connection)
         self._session_factory = sessionmaker(self.engine, expire_on_commit=False)

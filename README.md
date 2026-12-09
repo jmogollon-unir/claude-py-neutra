@@ -2,7 +2,7 @@
 
 Plataforma de gestión de incidencias de soporte técnico para varias organizaciones.
 
-**Módulos implementados:** 1. Autenticación y sesiones. 2. Organizaciones, usuarios y roles. 3. Gestión de tickets. 4. Reportes y exportación.
+**Módulos implementados:** 1. Autenticación y sesiones. 2. Organizaciones, usuarios y roles. 3. Gestión de tickets. 4. Reportes y exportación. 5. Auditoría, logs y notificaciones.
 
 **Pila:** Python 3.15.3, FastAPI, SQLAlchemy 2 sobre SQLite en memoria, Jinja2, Pydantic v2, ReportLab (PDF) y pytest.
 
@@ -56,7 +56,8 @@ Variables de entorno. Una variable vacía equivale a no definida.
 | `TICKETFLOW_FIXTURES_DIR` | `fixtures/` | Carpeta con los datos de prueba. |
 | `TICKETFLOW_LOAD_FIXTURES` | `true` | Cargar los datos de prueba al arrancar. |
 | `TICKETFLOW_COOKIE_SECURE` | `false` | Enviar las cookies solo por HTTPS. Actívalo en producción. |
-| `TICKETFLOW_LOG_EMAILS` | `false` | Escribir los correos en el log. Solo para desarrollo: incluyen los códigos. |
+| `TICKETFLOW_LOG_EMAILS` | `false` | Escribir los correos completos en el log (nivel `INFO`). Solo para desarrollo: incluyen códigos y enlaces de invitación. |
+| `TICKETFLOW_LOG_LEVEL` | `INFO` | Nivel del log: `DEBUG`, `INFO`, `WARNING` o `ERROR`. |
 | `TICKETFLOW_SCRYPT_N` | `16384` | Coste del hash de contraseñas (potencia de dos). |
 
 ## API de autenticación
@@ -228,6 +229,58 @@ Lo pueden consultar agentes y administradores de su organización, y el administ
 - Aparecen todos los agentes activos, aunque tengan cero, y cualquier otra persona con tickets en el mes.
 - Reabrir un ticket borra su fecha de cierre, así que el informe de un mes pasado puede cambiar.
 
+## Auditoría
+
+Cada entrada guarda fecha, acción, usuario (identificador y correo), organización, elemento afectado y datos del cambio. Se guarda en la misma transacción que el cambio y no hay operaciones para modificarla ni borrarla.
+
+| Acción (`action`) | Datos |
+|---|---|
+| `auth.registered`, `auth.login`, `auth.login_failed`, `auth.logout` | — |
+| `auth.password_reset_requested`, `auth.password_reset` | — |
+| `organization.created`, `organization.deactivated` | `name` |
+| `user.invited` | `email`, `role` |
+| `user.invitation_accepted` | `role`, `previous_role` |
+| `user.role_changed` | `email`, `from`, `to` |
+| `user.deactivated`, `user.reactivated` | `email` |
+| `ticket.created`, `ticket.deleted` | Contenido del ticket |
+| `ticket.updated` | `changes`: valor anterior y nuevo de cada campo que cambió (incluye estado y agente) |
+| `export.tickets` | `file`, `filters`, `count` |
+| `export.monthly_report` | `file`, `month`, `organization_id` |
+
+Nunca se guardan contraseñas, tokens ni códigos. Las operaciones rechazadas o que no cambian nada no se registran, salvo los inicios de sesión fallidos, en los que `actor_email` es el correo con el que se intentó.
+
+**Consulta:** `GET /api/v1/audit`, o `/app/audit` en el panel. El administrador global ve todo; el administrador de organización, solo las entradas de su organización; agentes y clientes reciben `403`. Filtros: `action`, `actor` (correo), `entity_type` (`user`, `organization`, `ticket`), `entity_id`, `organization_id`, `date_from`, `date_to`, `page` y `page_size` (50 por defecto). Las entradas más recientes aparecen primero.
+
+## Notificaciones
+
+| Evento | Destinatarios |
+|---|---|
+| Se asigna un ticket | El agente asignado |
+| Cambia el estado de un ticket | Quien lo creó y el agente asignado |
+| Se invita a un usuario | El correo invitado |
+
+Nadie recibe avisos de sus propias acciones, y las cuentas desactivadas no reciben nada. Los correos se envían después de guardar el cambio: si el envío falla, el cambio se mantiene y el fallo queda en el log.
+
+Cada usuario lista las suyas con `GET /api/v1/notifications` (`page`, `page_size`). Las de invitación no incluyen el enlace, que solo viaja por correo, y aparecen también en cuentas creadas al aceptarla.
+
+## Log de la aplicación
+
+Una línea JSON por entrada en la salida de error, con `timestamp`, `level`, `event` y `request_id`:
+
+```json
+{"timestamp": "2026-12-09T23:19:16.748441+00:00", "level": "INFO", "event": "http_request", "request_id": "656c4ec97654428aac77c934767d15ec", "method": "PUT", "path": "/api/v1/tickets/1/assignee", "status": 200, "duration_ms": 12.3}
+```
+
+| `event` | Contenido |
+|---|---|
+| `application_started` | Arranque |
+| `http_request` | Método, ruta sin parámetros, código y duración |
+| `audit` | Acción e identificadores, sin los datos del cambio |
+| `email_sent`, `email_failed` | Asunto, sin la dirección |
+| `unhandled_error` | Error no previsto con su traza; la respuesta es un `500` genérico |
+
+Cada respuesta lleva la cabecera `X-Request-ID` para localizar sus líneas. La aplicación desactiva el log de accesos de Uvicorn, que es texto plano y recoge los parámetros de la dirección; los mensajes de arranque y parada de Uvicorn siguen en su formato.
+
 ## Panel web
 
 | Ruta | Página |
@@ -243,6 +296,7 @@ Lo pueden consultar agentes y administradores de su organización, y el administ
 | `/app/tickets/new` | Creación de un ticket |
 | `/app/tickets/{id}/edit` | Consulta y edición; el personal cambia aquí también el estado y el agente |
 | `/app/export` | Exportación de tickets (filtros, formato y nombre) y, para el personal, del resumen mensual |
+| `/app/audit` | Registro de auditoría con filtros (solo administradores) |
 
 Crear y desactivar organizaciones, cambiar roles, desactivar usuarios y eliminar tickets se hace por la API.
 
@@ -290,5 +344,5 @@ tests/             pruebas
 - **Exportaciones grandes:** se generan en memoria mientras la petición retiene la conexión; un PDF de 5000 tickets tarda unos segundos y las demás peticiones esperan.
 - **Caracteres en el PDF:** las fuentes estándar solo cubren alfabetos de Europa occidental; el resto (por ejemplo, chino o emojis) aparece como `?`. El CSV los conserva.
 - **Edición simultánea:** si dos personas guardan el mismo ticket, prevalece el último cambio.
-- **Historial:** no se registra quién cambió qué ni cuándo.
-- **Enlaces en los logs:** el token de invitación viaja en la dirección, así que el log de accesos del servidor lo registra.
+- **Auditoría y notificaciones:** viven en memoria como el resto de datos, se pierden al reiniciar y crecen sin límite mientras la aplicación esté en marcha. Las notificaciones no se pueden marcar como leídas.
+- **Enlaces de invitación:** el token viaja en la dirección. La aplicación no lo escribe en su log, pero un proxy intermedio podría registrarlo.

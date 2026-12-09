@@ -1,10 +1,9 @@
 """Outgoing email. This project only ships an in-memory implementation."""
 
-import logging
 from dataclasses import dataclass
 from typing import Protocol
 
-logger = logging.getLogger("uvicorn.error")
+from ticketflow.logs import log_event
 
 
 @dataclass(frozen=True)
@@ -26,4 +25,4 @@ class InMemoryEmailSender:
     def send(self, message: EmailMessage) -> None:
         self.outbox.append(message)
         if self._log_messages:
-            logger.info("Email to %s | %s\n%s", message.to, message.subject, message.body)
+            log_event("email_message", to=message.to, subject=message.subject, body=message.body)

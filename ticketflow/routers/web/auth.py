@@ -81,8 +81,7 @@ def login(request: Request, service: AuthServiceDep, email: FormField = "", pass
 @router.post("/logout", dependencies=Protected)
 def logout(request: Request, service: AuthServiceDep):
     try:
-        _, auth_session = service.authenticate(request.cookies.get(SESSION_COOKIE, ""))
-        service.logout(auth_session)
+        service.logout(*service.authenticate(request.cookies.get(SESSION_COOKIE, "")))
     except NotAuthenticated:
         pass  # An expired session still has to have its cookie removed.
     response = redirect("/app/login")

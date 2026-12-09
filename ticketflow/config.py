@@ -4,6 +4,7 @@ import os
 import secrets
 from collections.abc import Mapping
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
 
@@ -27,6 +28,7 @@ class Settings(BaseModel):
     load_fixtures: bool = True
     cookie_secure: bool = False
     log_emails: bool = False
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     scrypt_n: int = Field(default=2**14, ge=2)
 
     @field_validator("secret_key")

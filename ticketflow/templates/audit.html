@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Auditoría{% endblock %}
+{% block content %}
+<h1>Auditoría</h1>
+<p><a href="/app">Inicio</a></p>
+
+<form method="get" action="/app/audit" class="filters">
+  <label>Acción
+    <select name="action">
+      <option value="">Todas</option>
+      {% for action in actions %}
+      <option value="{{ action.value }}"{% if action.value == values.action %} selected{% endif %}>{{ action_labels[action] }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Correo del usuario <input name="actor" value="{{ values.actor or '' }}" maxlength="254"></label>
+  {% if user.role == Role.ADMIN %}
+  <label>Organización
+    <select name="organization_id">
+      <option value="">Todas</option>
+      {% for organization in organizations %}
+      <option value="{{ organization.id }}"{% if organization.id|string == values.organization_id %} selected{% endif %}>{{ organization.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  {% endif %}
+  <label>Desde <input type="date" name="date_from" value="{{ values.date_from or '' }}"></label>
+  <label>Hasta <input type="date" name="date_to" value="{{ values.date_to or '' }}"></label>
+  <button type="submit">Filtrar</button>
+  <a href="/app/audit">Limpiar</a>
+</form>
+
+<p>{{ total }} {{ "registro" if total == 1 else "registros" }}</p>
+<div class="table-scroll">
+  <table>
+    <thead><tr><th>Fecha (UTC)</th><th>Usuario</th><th>Acción</th><th>Elemento</th><th>Datos</th></tr></thead>
+    <tbody>
+      {% for entry, data in entries %}
+      <tr>
+        <td>{{ entry.occurred_at.strftime("%d/%m/%Y %H:%M:%S") }}</td>
+        <td>{{ entry.actor_email or "—" }}</td>
+        <td>{{ action_labels[entry.action] }}</td>
+        <td>{% if entry.entity_type %}{{ entry.entity_type }} {{ entry.entity_id or "" }}{% else %}—{% endif %}</td>
+        <td><code class="data">{{ data }}</code></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5">No hay registros que mostrar.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p>
+  {% if query.page > 1 %}<a href="{{ page_url([query.page - 1, pages]|min) }}">Anterior</a> · {% endif %}
+  Página {{ query.page }} de {{ pages }}
+  {% if query.page < pages %} · <a href="{{ page_url(query.page + 1) }}">Siguiente</a>{% endif %}
+</p>
+{% endblock %}
