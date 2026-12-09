@@ -38,6 +38,9 @@ FIELD_ERRORS = {
     "dir": "El sentido de la ordenación debe ser asc o desc.",
     "page": "El número de página no es válido.",
     "page_size": "El tamaño de página debe estar entre 1 y 100.",
+    "format": "Elige un formato: CSV, PDF o ZIP.",
+    "filename": "El nombre solo admite letras, números, espacios, guiones y puntos intermedios (máximo 100).",
+    "month": "Elige un mes válido (AAAA-MM).",
 }
 
 templates = Jinja2Templates(directory=Path(__file__).resolve().parents[2] / "templates")

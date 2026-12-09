@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Exportar{% endblock %}
+{% block content %}
+<h1>Exportar</h1>
+<p><a href="/app">Inicio</a> · <a href="/app/tickets">Tickets</a></p>
+
+<h2>Tickets</h2>
+<p>Se exportan todos los tickets que cumplan los filtros. Sin filtros, todos los que puedes ver.</p>
+<form method="get" action="/app/export/tickets" class="filters">
+  {% include "_ticket_filters.html" %}
+  <label>Formato
+    <select name="format">
+      {% for item in formats %}<option value="{{ item.value }}"{% if item.value == values.format %} selected{% endif %}>{{ item.value|upper }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Nombre del archivo <input name="filename" value="{{ values.filename or '' }}" maxlength="100" placeholder="tickets"></label>
+  <button type="submit">Descargar</button>
+</form>
+
+{% if user.role != Role.CLIENT %}
+<h2>Resumen mensual por agente</h2>
+<form method="get" action="/app/export/monthly" class="filters">
+  <label>Mes <input type="month" name="month" value="{{ values.month or current_month }}" required></label>
+  {% if user.role == Role.ADMIN %}
+  <label>Organización
+    <select name="organization_id">
+      <option value="">Todas</option>
+      {% for organization in organizations %}<option value="{{ organization.id }}">{{ organization.name }}</option>{% endfor %}
+    </select>
+  </label>
+  {% endif %}
+  <label>Formato
+    <select name="format">
+      {% for item in formats %}<option value="{{ item.value }}">{{ item.value|upper }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Nombre del archivo <input name="filename" maxlength="100" placeholder="informe-mensual"></label>
+  <button type="submit">Descargar informe</button>
+</form>
+{% endif %}
+{% endblock %}

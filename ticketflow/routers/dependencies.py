@@ -8,8 +8,10 @@ from sqlalchemy.orm import Session
 
 from ticketflow.schemas.types import MAX_ID
 from ticketflow.services.auth import AuthService
+from ticketflow.services.exports import ExportService
 from ticketflow.services.invitations import InvitationService
 from ticketflow.services.organizations import OrganizationService
+from ticketflow.services.reports import ReportService
 from ticketflow.services.tickets import TicketService
 from ticketflow.services.users import UserService
 
@@ -31,6 +33,15 @@ def get_auth_service(request: Request, session: SessionDep) -> AuthService:
     return AuthService(session, state.settings, state.clock, state.password_hasher, state.email_sender)
 
 
+def get_export_service(request: Request, session: SessionDep) -> ExportService:
+    state = request.app.state
+    return ExportService(session, state.clock, state.settings.export_max_rows)
+
+
+def get_report_service(session: SessionDep) -> ReportService:
+    return ReportService(session)
+
+
 def get_invitation_service(request: Request, session: SessionDep) -> InvitationService:
     state = request.app.state
     return InvitationService(session, state.settings, state.clock, state.password_hasher, state.email_sender)
@@ -49,6 +60,8 @@ def get_user_service(request: Request, session: SessionDep) -> UserService:
 
 
 AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
+ExportServiceDep = Annotated[ExportService, Depends(get_export_service)]
+ReportServiceDep = Annotated[ReportService, Depends(get_report_service)]
 InvitationServiceDep = Annotated[InvitationService, Depends(get_invitation_service)]
 OrganizationServiceDep = Annotated[OrganizationService, Depends(get_organization_service)]
 TicketServiceDep = Annotated[TicketService, Depends(get_ticket_service)]

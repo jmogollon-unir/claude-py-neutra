@@ -70,6 +70,7 @@ class TicketService:
             assignee=None,
             created_at=now,
             updated_at=now,
+            closed_at=None,
         )
         ticket.set_tags(data.tags)
         self._tickets.add(ticket)
@@ -120,7 +121,8 @@ class TicketService:
             ticket.set_tags(fields.pop("tags"))
         for name, value in fields.items():
             setattr(ticket, name, value)
-        if status is not None:
+        if status is not None and status != ticket.status:
+            ticket.closed_at = self._clock.now() if status == TicketStatus.CLOSED else None
             ticket.status = status
         if assignment is not None:
             ticket.assignee = assignee

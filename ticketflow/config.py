@@ -22,6 +22,7 @@ class Settings(BaseModel):
     invitation_ttl_hours: int = Field(default=72, ge=1)
     # Base of the links sent by email. Never taken from the request, whose Host header can be forged.
     public_base_url: str = Field(default="http://127.0.0.1:8000", pattern=r"^https?://[^\s?#]+$")
+    export_max_rows: int = Field(default=5000, ge=1)
     fixtures_dir: Path = DEFAULT_FIXTURES_DIR
     load_fixtures: bool = True
     cookie_secure: bool = False

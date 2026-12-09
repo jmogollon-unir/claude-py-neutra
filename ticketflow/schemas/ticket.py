@@ -2,7 +2,7 @@ from datetime import date, datetime
 from enum import StrEnum
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationInfo, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationInfo, field_validator, model_validator
 
 from ticketflow.models import TicketPriority, TicketStatus
 from ticketflow.schemas.types import RecordId
@@ -64,6 +64,7 @@ class TicketRead(BaseModel):
     assignee_name: str | None
     created_at: datetime
     updated_at: datetime
+    closed_at: datetime | None
 
 
 class TicketSort(StrEnum):
@@ -83,6 +84,7 @@ class TicketSort(StrEnum):
     ASSIGNEE_NAME = "assignee_name"
     CREATED_AT = "created_at"
     UPDATED_AT = "updated_at"
+    CLOSED_AT = "closed_at"
 
 
 class SortDirection(StrEnum):
@@ -90,7 +92,9 @@ class SortDirection(StrEnum):
     DESC = "desc"
 
 
-class TicketQuery(_Request):
+class TicketFilters(_Request):
+    """Which tickets and in what order. Shared by the listing and the exports."""
+
     q: Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)] | None = None
     status: TicketStatus | None = None
     priority: TicketPriority | None = None
@@ -103,8 +107,6 @@ class TicketQuery(_Request):
     created_to: date | None = None
     sort: TicketSort = TicketSort.CREATED_AT
     dir: SortDirection = SortDirection.DESC
-    page: int = Field(default=1, ge=1, le=1_000_000)
-    page_size: int = Field(default=20, ge=1, le=100)
 
     @field_validator("created_to")
     @classmethod
@@ -113,6 +115,11 @@ class TicketQuery(_Request):
         if value is not None and start is not None and value < start:
             raise ValueError("created_to cannot be earlier than created_from")
         return value
+
+
+class TicketQuery(TicketFilters):
+    page: int = Field(default=1, ge=1, le=1_000_000)
+    page_size: int = Field(default=20, ge=1, le=100)
 
 
 class TicketPage(BaseModel):
@@ -143,3 +150,10 @@ class FixtureTicket(_Request):
     creator: str
     assignee: str | None = None
     created_at: datetime
+    closed_at: datetime | None = None
+
+    @model_validator(mode="after")
+    def _closing_date_matches_status(self) -> "FixtureTicket":
+        if (self.status == TicketStatus.CLOSED) != (self.closed_at is not None):
+            raise ValueError("closed_at is required for closed tickets and only for them")
+        return self

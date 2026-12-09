@@ -1,11 +1,11 @@
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 
-from sqlalchemy import ColumnElement, case, func, or_, select, update
+from sqlalchemy import ColumnElement, Select, case, func, or_, select, update
 from sqlalchemy.orm import Session
 
 from ticketflow.models import Ticket, TicketPriority, TicketStatus, TicketTag, User
-from ticketflow.schemas.ticket import SortDirection, TicketQuery, TicketSort
+from ticketflow.schemas.ticket import SortDirection, TicketFilters, TicketQuery, TicketSort
 from ticketflow.text import fold
 
 FINISHED_STATUSES = (TicketStatus.RESOLVED, TicketStatus.CLOSED)
@@ -54,6 +54,7 @@ SORT_EXPRESSIONS: dict[TicketSort, ColumnElement] = {
     TicketSort.ASSIGNEE_NAME: _user_name(Ticket.assignee_id),
     TicketSort.CREATED_AT: Ticket.created_at,
     TicketSort.UPDATED_AT: Ticket.updated_at,
+    TicketSort.CLOSED_AT: Ticket.closed_at,
 }
 
 
@@ -73,18 +74,33 @@ class TicketRepository:
     def search(self, scope: TicketScope, query: TicketQuery) -> tuple[list[Ticket], int]:
         conditions = scope.conditions() + _filters(query)
         total = self._session.scalar(select(func.count()).select_from(Ticket).where(*conditions)) or 0
-        expression = SORT_EXPRESSIONS[query.sort]
-        ascending = query.dir == SortDirection.ASC
-        order = (expression.asc() if ascending else expression.desc()).nulls_last()
-        # The id breaks ties, so pages never overlap.
-        statement = (
-            select(Ticket)
-            .where(*conditions)
-            .order_by(order, Ticket.id.asc() if ascending else Ticket.id.desc())
-            .offset((query.page - 1) * query.page_size)
-            .limit(query.page_size)
-        )
+        statement = _ordered(scope, query).offset((query.page - 1) * query.page_size).limit(query.page_size)
         return list(self._session.scalars(statement)), total
+
+    def find_all(self, scope: TicketScope, filters: TicketFilters, limit: int) -> list[Ticket]:
+        return list(self._session.scalars(_ordered(scope, filters).limit(limit)))
+
+    def count_opened_by_assignee(
+        self, organization_id: int, start: datetime, end: datetime
+    ) -> dict[int | None, int]:
+        """Tickets created in the period, by who has them now. The None key is the unassigned ones."""
+        return self._count_by_assignee(organization_id, Ticket.created_at, start, end)
+
+    def count_closed_by_assignee(
+        self, organization_id: int, start: datetime, end: datetime
+    ) -> dict[int | None, int]:
+        # Only closed tickets have a closing date.
+        return self._count_by_assignee(organization_id, Ticket.closed_at, start, end)
+
+    def _count_by_assignee(
+        self, organization_id: int, moment, start: datetime, end: datetime
+    ) -> dict[int | None, int]:
+        statement = (
+            select(Ticket.assignee_id, func.count())
+            .where(Ticket.organization_id == organization_id, moment >= start, moment < end)
+            .group_by(Ticket.assignee_id)
+        )
+        return dict(self._session.execute(statement).all())
 
     def count_by_status(self, scope: TicketScope) -> dict[TicketStatus, int]:
         statement = select(Ticket.status, func.count()).where(*scope.conditions()).group_by(Ticket.status)
@@ -99,11 +115,23 @@ class TicketRepository:
         )
 
 
+def _ordered(scope: TicketScope, filters: TicketFilters) -> Select[tuple[Ticket]]:
+    expression = SORT_EXPRESSIONS[filters.sort]
+    ascending = filters.dir == SortDirection.ASC
+    order = (expression.asc() if ascending else expression.desc()).nulls_last()
+    # The id breaks ties, so pages never overlap.
+    return (
+        select(Ticket)
+        .where(*scope.conditions(), *_filters(filters))
+        .order_by(order, Ticket.id.asc() if ascending else Ticket.id.desc())
+    )
+
+
 def _start_of(day: date) -> datetime:
     return datetime.combine(day, time.min, tzinfo=UTC)
 
 
-def _filters(query: TicketQuery) -> list[ColumnElement[bool]]:
+def _filters(query: TicketFilters) -> list[ColumnElement[bool]]:
     conditions = []
     if query.q:
         term = fold(query.q)

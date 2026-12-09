@@ -10,12 +10,11 @@ from ticketflow.errors import DomainError
 from ticketflow.models import Role, Ticket, TicketPriority, TicketStatus, User
 from ticketflow.routers.dependencies import DbId, OrganizationServiceDep, TicketServiceDep
 from ticketflow.routers.web.common import FormField, Protected, WebUser, parse_form, redirect, render
+from ticketflow.routers.web.filters import filter_choices, submitted_values
 from ticketflow.schemas.ticket import (
-    SortDirection,
     TicketAssignment,
     TicketCreate,
     TicketQuery,
-    TicketSort,
     TicketStatusChange,
     TicketUpdate,
 )
@@ -23,24 +22,6 @@ from ticketflow.services.organizations import OrganizationService
 from ticketflow.services.tickets import TicketService, can_edit, is_staff
 
 router = APIRouter(prefix="/app/tickets", include_in_schema=False)
-SORT_LABELS = {
-    TicketSort.CREATED_AT: "Fecha de creación",
-    TicketSort.UPDATED_AT: "Última actualización",
-    TicketSort.ID: "Número",
-    TicketSort.TITLE: "Título",
-    TicketSort.DESCRIPTION: "Descripción",
-    TicketSort.PRIORITY: "Prioridad",
-    TicketSort.STATUS: "Estado",
-    TicketSort.CATEGORY: "Categoría",
-    TicketSort.TAGS: "Etiquetas",
-    TicketSort.CREATOR_NAME: "Creador",
-    TicketSort.ASSIGNEE_NAME: "Agente",
-    TicketSort.CREATOR_ID: "Identificador del creador",
-    TicketSort.ASSIGNEE_ID: "Identificador del agente",
-    TicketSort.ORGANIZATION_ID: "Organización",
-}
-
-
 def _split_tags(text: str) -> list[str]:
     return [tag for tag in (part.strip() for part in text.split(",")) if tag]
 
@@ -58,24 +39,11 @@ def list_page(
     created: bool = False,
     updated: bool = False,
 ):
-    # The search form sends every field, so empty ones are dropped; unknown parameters are ignored.
-    values = {
-        name: value
-        for name, value in request.query_params.items()
-        if name in TicketQuery.model_fields and value.strip()
-    }
+    values = submitted_values(request, TicketQuery.model_fields)
     query, errors = parse_form(TicketQuery, **values)
     status_code = status.HTTP_422_UNPROCESSABLE_CONTENT if errors else status.HTTP_200_OK
     query = query or TicketQuery()
     items, total = tickets.search(user, query)
-
-    agents, admin_organizations = [], []
-    if user.role == Role.ADMIN:
-        admin_organizations = organizations.list_all(user)
-        ids = [query.organization_id] if query.organization_id else [item.id for item in admin_organizations]
-        agents = [agent for organization_id in ids for agent in tickets.assignable_agents(user, organization_id)]
-    elif is_staff(user):
-        agents = tickets.assignable_agents(user, user.organization_id)
 
     def page_url(page: int) -> str:
         return "/app/tickets?" + urlencode({**values, "page": page})
@@ -95,11 +63,8 @@ def list_page(
         values=values,
         pages=max(1, ceil(total / query.page_size)),
         page_url=page_url,
-        agents=agents,
-        organizations=admin_organizations,
-        sort_labels=SORT_LABELS,
-        directions=list(SortDirection),
-        **_choices(),
+        export_url="/app/export?" + urlencode(values),
+        **filter_choices(user, tickets, organizations, query.organization_id),
     )
 
 

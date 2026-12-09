@@ -92,3 +92,8 @@ class InvalidAssignee(DomainError):
 class OrganizationRequired(DomainError):
     status_code = 422
     message = "Indica la organización del ticket."
+
+
+class ExportTooLarge(DomainError):
+    status_code = 422
+    message = "La exportación tiene demasiados tickets. Acota la búsqueda con filtros."

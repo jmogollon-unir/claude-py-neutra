@@ -5,6 +5,7 @@ from sqlalchemy import Enum, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ticketflow.models.base import Base
+from ticketflow.models.organization import Organization
 from ticketflow.models.user import User
 
 
@@ -47,7 +48,10 @@ class Ticket(Base):
     assignee_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), index=True)
     created_at: Mapped[datetime]
     updated_at: Mapped[datetime]
+    # Set while the ticket is closed.
+    closed_at: Mapped[datetime | None]
 
+    organization: Mapped[Organization] = relationship(lazy="joined")
     creator: Mapped[User] = relationship(foreign_keys=[creator_id], lazy="joined")
     assignee: Mapped[User | None] = relationship(foreign_keys=[assignee_id], lazy="joined")
     tag_rows: Mapped[list["TicketTag"]] = relationship(

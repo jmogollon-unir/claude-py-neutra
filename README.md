@@ -2,9 +2,9 @@
 
 Plataforma de gestión de incidencias de soporte técnico para varias organizaciones.
 
-**Módulos implementados:** 1. Autenticación y sesiones. 2. Organizaciones, usuarios y roles. 3. Gestión de tickets.
+**Módulos implementados:** 1. Autenticación y sesiones. 2. Organizaciones, usuarios y roles. 3. Gestión de tickets. 4. Reportes y exportación.
 
-**Pila:** Python 3.15.3, FastAPI, SQLAlchemy 2 sobre SQLite en memoria, Jinja2, Pydantic v2 y pytest.
+**Pila:** Python 3.15.3, FastAPI, SQLAlchemy 2 sobre SQLite en memoria, Jinja2, Pydantic v2, ReportLab (PDF) y pytest.
 
 ## Puesta en marcha
 
@@ -52,6 +52,7 @@ Variables de entorno. Una variable vacía equivale a no definida.
 | `TICKETFLOW_RESET_CODE_MAX_ATTEMPTS` | `5` | Intentos fallidos antes de bloquear un código. |
 | `TICKETFLOW_INVITATION_TTL_HOURS` | `72` | Duración del enlace de invitación. |
 | `TICKETFLOW_PUBLIC_BASE_URL` | `http://127.0.0.1:8000` | Dirección pública usada en los enlaces de los correos. |
+| `TICKETFLOW_EXPORT_MAX_ROWS` | `5000` | Máximo de tickets por exportación. |
 | `TICKETFLOW_FIXTURES_DIR` | `fixtures/` | Carpeta con los datos de prueba. |
 | `TICKETFLOW_LOAD_FIXTURES` | `true` | Cargar los datos de prueba al arrancar. |
 | `TICKETFLOW_COOKIE_SECURE` | `false` | Enviar las cookies solo por HTTPS. Actívalo en producción. |
@@ -125,7 +126,7 @@ El correo contiene un enlace a `/app/invitations/accept?token=...` de un solo us
 
 ## Tickets
 
-Cada ticket pertenece a una organización y tiene título, descripción, prioridad, estado, categoría, etiquetas, creador, agente asignado y fechas de creación y actualización.
+Cada ticket pertenece a una organización y tiene título, descripción, prioridad, estado, categoría, etiquetas, creador, agente asignado y fechas de creación, actualización y cierre (`closed_at`).
 
 | Campo | Valores |
 |---|---|
@@ -179,7 +180,7 @@ Parámetros de `GET /tickets`. Todos son opcionales y se combinan entre sí (deb
 | `status`, `priority`, `category`, `tag` | Coincidencia exacta |
 | `assignee_id`, `organization_id` | Por identificador; nunca amplían lo que puedes ver |
 | `created_from`, `created_to` | Fechas `AAAA-MM-DD` en UTC, ambas incluidas |
-| `sort` | `created_at` (por defecto), `updated_at`, `id`, `organization_id`, `title`, `description`, `priority`, `status`, `category`, `tags`, `creator_id`, `creator_name`, `assignee_id`, `assignee_name` |
+| `sort` | `created_at` (por defecto), `updated_at`, `closed_at`, `id`, `organization_id`, `title`, `description`, `priority`, `status`, `category`, `tags`, `creator_id`, `creator_name`, `assignee_id`, `assignee_name` |
 | `dir` | `desc` (por defecto) o `asc` |
 | `page`, `page_size` | Página desde 1; tamaño de 1 a 100 (20 por defecto) |
 
@@ -193,6 +194,39 @@ curl "http://127.0.0.1:8000/api/v1/tickets?q=correo&status=open&sort=priority&di
 ```
 
 La respuesta incluye `items`, `total`, `page`, `page_size` y `pages`.
+
+## Reportes y exportación
+
+Todos los endpoints requieren `Authorization: Bearer <token>` y aplican la misma visibilidad que el módulo de tickets.
+
+| Método y ruta (bajo `/api/v1`) | Parámetros | Respuesta |
+|---|---|---|
+| `GET /exports/tickets` | `format` (`csv`, `pdf` o `zip`), `filename` y los filtros y el orden de `GET /tickets` | Archivo |
+| `GET /reports/monthly` | `month` (`AAAA-MM`), `organization_id` | `200` JSON |
+| `GET /reports/monthly/export` | Los anteriores, `format` y `filename` | Archivo |
+
+```bash
+curl -OJ "http://127.0.0.1:8000/api/v1/exports/tickets?format=zip&filename=incidencias&status=open" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+### Exportación de tickets
+
+- Incluye **todos** los tickets que cumplen los filtros; no se pagina (`page` y `page_size` no se admiten). Si superan el máximo configurado, se responde `422` en lugar de cortar el resultado.
+- **CSV:** todos los campos, con nombres en español y fechas en UTC. UTF-8 con BOM y separado por comas; si tu hoja de cálculo espera punto y coma, impórtalo indicando el separador. Las celdas que empiezan por `=`, `+`, `-` o `@` llevan delante un apóstrofo para que no se ejecuten como fórmulas.
+- **PDF:** título, estado, prioridad y fecha de creación.
+- **ZIP:** el CSV y el PDF, con el mismo nombre que el archivo ZIP.
+- **Nombre:** letras, números, espacios, `-`, `_` y puntos intermedios, hasta 100 caracteres. La extensión la pone el formato. Por defecto, `tickets-AAAA-MM-DD` o `informe-mensual-AAAA-MM`.
+
+### Resumen mensual por agente
+
+Lo pueden consultar agentes y administradores de su organización, y el administrador global de todas. Los clientes reciben `403`.
+
+- **Abiertos:** tickets creados en el mes (UTC), sea cual sea su estado actual.
+- **Cerrados:** tickets en estado `closed` cuya fecha de cierre cae en el mes. `resolved` no cuenta.
+- Cada ticket se atribuye a quien lo tiene asignado **ahora**. Los que no tienen agente aparecen como «Sin asignar».
+- Aparecen todos los agentes activos, aunque tengan cero, y cualquier otra persona con tickets en el mes.
+- Reabrir un ticket borra su fecha de cierre, así que el informe de un mes pasado puede cambiar.
 
 ## Panel web
 
@@ -208,6 +242,7 @@ La respuesta incluye `items`, `total`, `page`, `page_size` y `pages`.
 | `/app/tickets` | Lista de tickets con búsqueda, filtros, orden y paginación |
 | `/app/tickets/new` | Creación de un ticket |
 | `/app/tickets/{id}/edit` | Consulta y edición; el personal cambia aquí también el estado y el agente |
+| `/app/export` | Exportación de tickets (filtros, formato y nombre) y, para el personal, del resumen mensual |
 
 Crear y desactivar organizaciones, cambiar roles, desactivar usuarios y eliminar tickets se hace por la API.
 
@@ -252,6 +287,8 @@ tests/             pruebas
 - **Enumeración de cuentas:** el registro responde `409` si el correo ya existe, por lo que permite saber si está registrado. La recuperación y el inicio de sesión no lo revelan en su respuesta.
 - **Invitaciones:** no se pueden consultar ni cancelar las pendientes; una enviada a un correo equivocado sigue siendo válida hasta que caduca.
 - **Búsqueda:** recorre todos los tickets visibles; es suficiente para datos en memoria, no para volúmenes grandes.
+- **Exportaciones grandes:** se generan en memoria mientras la petición retiene la conexión; un PDF de 5000 tickets tarda unos segundos y las demás peticiones esperan.
+- **Caracteres en el PDF:** las fuentes estándar solo cubren alfabetos de Europa occidental; el resto (por ejemplo, chino o emojis) aparece como `?`. El CSV los conserva.
 - **Edición simultánea:** si dos personas guardan el mismo ticket, prevalece el último cambio.
 - **Historial:** no se registra quién cambió qué ni cuándo.
 - **Enlaces en los logs:** el token de invitación viaja en la dirección, así que el log de accesos del servidor lo registra.

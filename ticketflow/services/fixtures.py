@@ -71,7 +71,8 @@ def _load_tickets(
             creator=creator,
             assignee=assignee,
             created_at=item.created_at,
-            updated_at=item.created_at,
+            updated_at=item.closed_at or item.created_at,
+            closed_at=item.closed_at,
         )
         ticket.set_tags(item.tags)
         tickets.add(ticket)
