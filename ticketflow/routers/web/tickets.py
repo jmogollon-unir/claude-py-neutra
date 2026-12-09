@@ -194,14 +194,20 @@ def edit(
         "status": new_status or ticket.status.value,
         "assignee_id": str(ticket.assignee_id or "") if assignee_id is None else assignee_id,
     }
-    changes, errors = parse_form(
-        TicketUpdate,
-        title=title,
-        description=description,
-        priority=priority,
-        category=category,
-        tags=_split_tags(tags),
-    )
+    submitted = {
+        "title": title,
+        "description": description,
+        "priority": priority,
+        "category": category,
+        "tags": _split_tags(tags),
+    }
+    # A one-line input cannot hold every value the API accepts: browsers drop line breaks, and a
+    # tag with a comma would be split in two. A field left as it was shown is not sent on.
+    shown = _form_of(ticket)
+    for name in ("title", "category", "tags"):
+        if form[name] == shown[name].replace("\r", "").replace("\n", ""):
+            del submitted[name]
+    changes, errors = parse_form(TicketUpdate, **submitted)
     status_change = assignment = None
     # Only what differs is sent on, so saving the text of a ticket does not revalidate its assignee.
     if new_status and new_status != ticket.status.value:

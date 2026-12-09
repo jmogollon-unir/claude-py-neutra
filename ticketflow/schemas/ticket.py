@@ -2,13 +2,31 @@ from datetime import date, datetime
 from enum import StrEnum
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationInfo, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    ValidationInfo,
+    field_validator,
+    model_validator,
+)
 
 from ticketflow.models import TicketPriority, TicketStatus
 from ticketflow.schemas.types import RecordId
 
+def _unix_newlines(value: object) -> object:
+    """Browsers send the line breaks of a textarea as CRLF; keep one form so equal texts compare equal."""
+    return value.replace("\r\n", "\n").replace("\r", "\n") if isinstance(value, str) else value
+
+
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
-Description = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=10_000)]
+Description = Annotated[
+    str,
+    BeforeValidator(_unix_newlines),
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=10_000),
+]
 Category = Annotated[str, StringConstraints(strip_whitespace=True, to_lower=True, min_length=1, max_length=60)]
 Tag = Annotated[str, StringConstraints(strip_whitespace=True, to_lower=True, min_length=1, max_length=40)]
 Tags = Annotated[list[Tag], Field(max_length=10)]

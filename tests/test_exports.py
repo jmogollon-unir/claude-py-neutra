@@ -3,7 +3,7 @@ import io
 import zipfile
 
 import pytest
-from conftest import ACME, ADMIN, AGENT, CLIENT, GLOBEX, ORG_ADMIN, OTHER_ORG_ADMIN, bearer
+from conftest import ADMIN, AGENT, CLIENT, GLOBEX, ORG_ADMIN, OTHER_ORG_ADMIN, bearer
 from pypdf import PdfReader
 
 from ticketflow.config import Settings

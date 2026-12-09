@@ -6,13 +6,32 @@ Plataforma de gestión de incidencias de soporte técnico para varias organizaci
 
 **Pila:** Python 3.15.3, FastAPI, SQLAlchemy 2 sobre SQLite en memoria, Jinja2, Pydantic v2, ReportLab (PDF) y pytest.
 
-## Puesta en marcha
+## Instalación
+
+Requisitos: Python 3.15.3. No hace falta ningún servicio externo.
+
+Desde la raíz del repositorio:
 
 ```bash
 python3.15 -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate          # en Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
+```
 
+`requirements.txt` contiene solo lo necesario para ejecutar la aplicación; `requirements-dev.txt` añade lo necesario para las pruebas.
+
+## Compilación y pruebas
+
+```bash
+python -m compileall -q ticketflow tests   # no imprime nada si todo compila
+pytest
+```
+
+`pytest` trata los avisos como errores. Las pruebas no necesitan un servidor en marcha ni acceso a la red, y cada una usa su propia base de datos en memoria.
+
+## Arranque
+
+```bash
 TICKETFLOW_LOG_EMAILS=true uvicorn --factory ticketflow.main:create_app --reload
 ```
 
@@ -21,15 +40,11 @@ TICKETFLOW_LOG_EMAILS=true uvicorn --factory ticketflow.main:create_app --reload
 | <http://127.0.0.1:8000/app> | Panel web |
 | <http://127.0.0.1:8000/docs> | Documentación interactiva de la API |
 
-Pruebas (los avisos se tratan como errores):
-
-```bash
-pytest
-```
-
 ## Usuarios de prueba
 
-Se cargan al arrancar desde `fixtures/organizations.json`, `fixtures/users.json` y `fixtures/tickets.json`. Son credenciales de demostración: arranca con `TICKETFLOW_LOAD_FIXTURES=false` en cualquier entorno expuesto.
+Se cargan al arrancar desde `fixtures/organizations.json`, `fixtures/users.json` y `fixtures/tickets.json`.
+
+Son credenciales de demostración, publicadas en este repositorio. En un entorno expuesto, apunta `TICKETFLOW_FIXTURES_DIR` a una carpeta propia con tu administrador y sus contraseñas. La carpeta debe contener los tres archivos; los que no necesites pueden ser una lista vacía (`[]`). Con `TICKETFLOW_LOAD_FIXTURES=false` no se crea ningún usuario administrador, y no hay otra forma de crearlo.
 
 | Correo | Contraseña | Rol | Organización |
 |---|---|---|---|
@@ -60,26 +75,117 @@ Variables de entorno. Una variable vacía equivale a no definida.
 | `TICKETFLOW_LOG_LEVEL` | `INFO` | Nivel del log: `DEBUG`, `INFO`, `WARNING` o `ERROR`. |
 | `TICKETFLOW_SCRYPT_N` | `16384` | Coste del hash de contraseñas (potencia de dos). |
 
-## API de autenticación
+## Endpoints
 
-Base: `/api/v1/auth`. Los endpoints protegidos requieren `Authorization: Bearer <token>`.
+### API REST (`/api/v1`)
 
-| Método y ruta | Cuerpo (JSON) | Respuesta |
-|---|---|---|
-| `POST /register` | `email`, `full_name`, `password` | `201` usuario; `409` correo ya registrado |
-| `POST /login` | `email`, `password` | `200` `access_token`, `token_type`, `expires_in`; `401` |
-| `POST /logout` (protegido) | — | `204` |
-| `GET /me` (protegido) | — | `200` usuario; `401` |
-| `POST /password-recovery` | `email` | `202`, exista o no la cuenta |
-| `POST /password-recovery/confirm` | `email`, `code`, `new_password` | `204`; `400` código no válido |
+Los datos se envían y reciben en JSON. Salvo los marcados como **Público**, requieren `Authorization: Bearer <token>`. `{org}`, `{user}` e `{id}` son identificadores numéricos.
 
-Los datos mal formados devuelven `422`, sin repetir en la respuesta los valores enviados.
+Errores comunes: `401` sin sesión válida, `403` sin permiso, `404` recurso inexistente o ajeno, `409` conflicto con una regla y `422` datos no válidos (sin repetir los valores enviados).
+
+#### Autenticación
+
+| Método y ruta | Acceso | Entrada | Respuesta |
+|---|---|---|---|
+| `POST /auth/register` | Público | `email`, `full_name`, `password` | `201` usuario; `409` correo ya registrado |
+| `POST /auth/login` | Público | `email`, `password` | `200` `access_token`, `token_type`, `expires_in`; `401` |
+| `POST /auth/logout` | Con sesión | — | `204` |
+| `GET /auth/me` | Con sesión | — | `200` usuario |
+| `POST /auth/password-recovery` | Público | `email` | `202`, exista o no la cuenta |
+| `POST /auth/password-recovery/confirm` | Público | `email`, `code`, `new_password` | `204`; `400` código no válido |
+
+#### Organizaciones
+
+| Método y ruta | Acceso | Entrada | Respuesta |
+|---|---|---|---|
+| `POST /organizations` | Admin. global | `name` | `201`; `409` nombre repetido |
+| `GET /organizations` | Admin. global | — | `200` lista |
+| `GET /organizations/{org}` | Admin. global | — | `200` |
+| `POST /organizations/{org}/deactivate` | Admin. global | — | `200` |
+
+#### Usuarios e invitaciones
+
+«Administradores» incluye al global (cualquier organización) y al de organización (solo la suya).
+
+| Método y ruta | Acceso | Entrada | Respuesta |
+|---|---|---|---|
+| `GET /organizations/{org}/users` | Administradores | — | `200` lista |
+| `POST /organizations/{org}/invitations` | Administradores | `email`, `role` | `201` (sin el token); `409` no invitable u organización desactivada |
+| `POST /invitations/accept` | Público | `token`, `full_name`, `password` | `200` usuario; `400` invitación no válida |
+| `PATCH /organizations/{org}/users/{user}/role` | Administradores | `role` | `200` usuario; `409` cuenta propia |
+| `POST /organizations/{org}/users/{user}/deactivate` | Administradores | — | `200` usuario; `409` cuenta propia |
+| `POST /organizations/{org}/users/{user}/reactivate` | Administradores | — | `200` usuario |
+
+#### Tickets
+
+La visibilidad por rol se detalla en [Tickets](#tickets).
+
+| Método y ruta | Acceso | Entrada | Respuesta |
+|---|---|---|---|
+| `POST /tickets` | Con organización o admin. global | `title`, `description`; opcionales `priority`, `category`, `tags`, `organization_id` | `201` ticket |
+| `GET /tickets` | Según visibilidad | [Filtros, orden y paginación](#búsqueda-filtros-orden-y-paginación) | `200` página de resultados |
+| `GET /tickets/status-counts` | Según visibilidad | `organization_id` (opcional) | `200` número por estado y `total` |
+| `GET /tickets/{id}` | Según visibilidad | — | `200` ticket |
+| `PATCH /tickets/{id}` | Según visibilidad | Solo los campos que cambian | `200` ticket; `409` cerrado (clientes) |
+| `PUT /tickets/{id}/status` | Agentes y administradores | `status` | `200` ticket |
+| `PUT /tickets/{id}/assignee` | Agentes y administradores | `assignee_id` (`null` quita la asignación) | `200` ticket; `422` agente no válido |
+| `DELETE /tickets/{id}` | Administradores | — | `204` |
+
+#### Reportes y exportación
+
+| Método y ruta | Acceso | Entrada | Respuesta |
+|---|---|---|---|
+| `GET /exports/tickets` | Según visibilidad | `format` (`csv`, `pdf`, `zip`), `filename`, filtros y orden de `GET /tickets` | Archivo |
+| `GET /reports/monthly` | Agentes y administradores | `month` (`AAAA-MM`), `organization_id` | `200` informe |
+| `GET /reports/monthly/export` | Agentes y administradores | `month`, `organization_id`, `format`, `filename` | Archivo |
+
+#### Auditoría y notificaciones
+
+| Método y ruta | Acceso | Entrada | Respuesta |
+|---|---|---|---|
+| `GET /audit` | Administradores | [Filtros](#auditoría), `page`, `page_size` | `200` página de entradas |
+| `GET /notifications` | Con sesión (solo las propias) | `page`, `page_size` | `200` página de notificaciones |
+
+#### Ejemplos
 
 ```bash
 curl -X POST http://127.0.0.1:8000/api/v1/auth/login \
   -H 'Content-Type: application/json' \
   -d '{"email":"client@example.com","password":"Client-Demo-2026"}'
+
+TOKEN=...   # el access_token de la respuesta anterior
+
+curl "http://127.0.0.1:8000/api/v1/tickets?q=correo&status=open&sort=priority&dir=desc" \
+  -H "Authorization: Bearer $TOKEN"
+
+curl -OJ "http://127.0.0.1:8000/api/v1/exports/tickets?format=zip&filename=incidencias" \
+  -H "Authorization: Bearer $TOKEN"
 ```
+
+### Panel web (`/app`)
+
+La sesión viaja en una cookie. Las rutas `POST` exigen el token CSRF del formulario.
+
+| Método y ruta | Acceso | Función |
+|---|---|---|
+| `GET /app` | Con sesión | Datos del usuario y enlaces |
+| `GET`, `POST /app/register` | Público | Registro |
+| `GET`, `POST /app/login` | Público | Inicio de sesión |
+| `POST /app/logout` | Con sesión | Cierre de sesión |
+| `GET`, `POST /app/recover` | Público | Solicitud del código |
+| `GET`, `POST /app/recover/confirm` | Público | Código y nueva contraseña |
+| `GET /app/users` | Administradores | Usuarios de la organización y formulario de invitación |
+| `POST /app/users/invite` | Administradores | Envío de la invitación |
+| `GET`, `POST /app/invitations/accept` | Público (con el enlace) | Aceptación de una invitación |
+| `GET /app/tickets` | Según visibilidad | Lista con búsqueda, filtros, orden y paginación |
+| `GET`, `POST /app/tickets/new` | Con organización o admin. global | Creación de un ticket |
+| `GET`, `POST /app/tickets/{id}/edit` | Según visibilidad | Consulta y edición |
+| `GET /app/export` | Con organización o admin. global | Página de exportación |
+| `GET /app/export/tickets` | Según visibilidad | Descarga de tickets |
+| `GET /app/export/monthly` | Agentes y administradores | Descarga del resumen mensual |
+| `GET /app/audit` | Administradores | Registro de auditoría |
+
+Crear y desactivar organizaciones, cambiar roles, desactivar usuarios y eliminar tickets se hace por la API. Los estilos se sirven en `/app/static`.
 
 ## Organizaciones, usuarios y roles
 
@@ -97,25 +203,6 @@ Reglas:
 - Un administrador de organización recibe `404` al acceder a otra organización, como si no existiera.
 - Un usuario desactivado no puede iniciar sesión ni recuperar la contraseña, y sus sesiones y códigos se anulan. Reactivarlo no los recupera.
 - Desactivar una organización tiene el mismo efecto sobre todos sus usuarios e invalida sus invitaciones. No hay operación para reactivarla.
-
-### API
-
-Todos los endpoints requieren `Authorization: Bearer <token>`, salvo aceptar una invitación. `{org}` y `{user}` son identificadores numéricos.
-
-| Método y ruta (bajo `/api/v1`) | Cuerpo | Respuesta |
-|---|---|---|
-| `POST /organizations` | `name` | `201`; `409` nombre repetido |
-| `GET /organizations` | — | `200` lista |
-| `GET /organizations/{org}` | — | `200` |
-| `POST /organizations/{org}/deactivate` | — | `200` |
-| `GET /organizations/{org}/users` | — | `200` lista |
-| `POST /organizations/{org}/invitations` | `email`, `role` | `201` (sin el token); `409` no invitable |
-| `POST /invitations/accept` | `token`, `full_name`, `password` | `200` usuario; `400` invitación no válida |
-| `PATCH /organizations/{org}/users/{user}/role` | `role` | `200` usuario |
-| `POST /organizations/{org}/users/{user}/deactivate` | — | `200` usuario |
-| `POST /organizations/{org}/users/{user}/reactivate` | — | `200` usuario |
-
-Sin permiso se responde `403`; un recurso inexistente o ajeno, `404`; y `409` si la operación choca con una regla (por ejemplo, sobre la propia cuenta).
 
 ### Invitaciones
 
@@ -156,21 +243,6 @@ La categoría y las etiquetas se guardan en minúsculas.
 - Una organización desactivada no admite tickets nuevos.
 - Eliminar borra el ticket definitivamente; su número no se reutiliza.
 
-### API
-
-| Método y ruta (bajo `/api/v1`) | Cuerpo | Respuesta |
-|---|---|---|
-| `POST /tickets` | `title`, `description`; opcionales `priority`, `category`, `tags`, `organization_id` | `201` ticket |
-| `GET /tickets` | — | `200` página de resultados |
-| `GET /tickets/status-counts` | — | `200` número de tickets por estado y `total` |
-| `GET /tickets/{id}` | — | `200` ticket |
-| `PATCH /tickets/{id}` | Solo los campos que cambian | `200` ticket |
-| `PUT /tickets/{id}/status` | `status` | `200` ticket |
-| `PUT /tickets/{id}/assignee` | `assignee_id` (`null` para quitar la asignación) | `200` ticket |
-| `DELETE /tickets/{id}` | — | `204` |
-
-`GET /tickets/status-counts` admite `organization_id`.
-
 ### Búsqueda, filtros, orden y paginación
 
 Parámetros de `GET /tickets`. Todos son opcionales y se combinan entre sí (deben cumplirse todos).
@@ -189,27 +261,11 @@ La prioridad se ordena de baja a urgente y el estado según el orden de la tabla
 
 Un parámetro desconocido o con un valor no válido devuelve `422`.
 
-```bash
-curl "http://127.0.0.1:8000/api/v1/tickets?q=correo&status=open&sort=priority&dir=desc" \
-  -H "Authorization: Bearer $TOKEN"
-```
-
 La respuesta incluye `items`, `total`, `page`, `page_size` y `pages`.
 
 ## Reportes y exportación
 
-Todos los endpoints requieren `Authorization: Bearer <token>` y aplican la misma visibilidad que el módulo de tickets.
-
-| Método y ruta (bajo `/api/v1`) | Parámetros | Respuesta |
-|---|---|---|
-| `GET /exports/tickets` | `format` (`csv`, `pdf` o `zip`), `filename` y los filtros y el orden de `GET /tickets` | Archivo |
-| `GET /reports/monthly` | `month` (`AAAA-MM`), `organization_id` | `200` JSON |
-| `GET /reports/monthly/export` | Los anteriores, `format` y `filename` | Archivo |
-
-```bash
-curl -OJ "http://127.0.0.1:8000/api/v1/exports/tickets?format=zip&filename=incidencias&status=open" \
-  -H "Authorization: Bearer $TOKEN"
-```
+Las exportaciones y el informe aplican la misma visibilidad que el módulo de tickets.
 
 ### Exportación de tickets
 
@@ -281,25 +337,6 @@ Una línea JSON por entrada en la salida de error, con `timestamp`, `level`, `ev
 
 Cada respuesta lleva la cabecera `X-Request-ID` para localizar sus líneas. La aplicación desactiva el log de accesos de Uvicorn, que es texto plano y recoge los parámetros de la dirección; los mensajes de arranque y parada de Uvicorn siguen en su formato.
 
-## Panel web
-
-| Ruta | Página |
-|---|---|
-| `/app/register` | Registro |
-| `/app/login` | Inicio de sesión |
-| `/app/recover` | Solicitud del código |
-| `/app/recover/confirm` | Código y nueva contraseña |
-| `/app` | Datos del usuario y cierre de sesión (requiere sesión) |
-| `/app/users` | Usuarios de la organización y formulario de invitación. El administrador global elige antes la organización |
-| `/app/invitations/accept` | Aceptación de una invitación |
-| `/app/tickets` | Lista de tickets con búsqueda, filtros, orden y paginación |
-| `/app/tickets/new` | Creación de un ticket |
-| `/app/tickets/{id}/edit` | Consulta y edición; el personal cambia aquí también el estado y el agente |
-| `/app/export` | Exportación de tickets (filtros, formato y nombre) y, para el personal, del resumen mensual |
-| `/app/audit` | Registro de auditoría con filtros (solo administradores) |
-
-Crear y desactivar organizaciones, cambiar roles, desactivar usuarios y eliminar tickets se hace por la API.
-
 ## Comportamiento de seguridad
 
 - **Registro:** siempre crea un usuario con rol `client` y sin organización; no se pueden elegir.
@@ -307,7 +344,7 @@ Crear y desactivar organizaciones, cambiar roles, desactivar usuarios y eliminar
 - **Contraseñas:** de 8 a 128 caracteres, almacenadas con scrypt y sal aleatoria.
 - **Tokens:** JWT firmados (HS256) que caducan. Cada uno tiene un registro en base de datos, de modo que el cierre de sesión lo revoca de inmediato.
 - **Código de recuperación:** 8 caracteres, de un solo uso, con caducidad y límite de intentos. Se guarda solo su HMAC. Pedir uno nuevo invalida el anterior, y cambiar la contraseña cierra todas las sesiones.
-- **Panel:** la sesión viaja en una cookie `HttpOnly` y `SameSite=Lax`, y todos los formularios llevan protección CSRF.
+- **Panel:** la sesión viaja en una cookie `HttpOnly` y `SameSite=Lax`, y todos los formularios enviados con `POST` llevan protección CSRF.
 
 ## Correo
 
@@ -320,6 +357,7 @@ ticketflow/
   main.py          creación de la aplicación y arranque
   config.py        configuración desde variables de entorno
   database.py      SQLite en memoria
+  logs.py          log estructurado
   security.py      hashes, tokens y códigos
   text.py          comparación de texto sin mayúsculas ni tildes
   labels.py        nombres en español de roles, prioridades y estados
@@ -343,6 +381,7 @@ tests/             pruebas
 - **Búsqueda:** recorre todos los tickets visibles; es suficiente para datos en memoria, no para volúmenes grandes.
 - **Exportaciones grandes:** se generan en memoria mientras la petición retiene la conexión; un PDF de 5000 tickets tarda unos segundos y las demás peticiones esperan.
 - **Caracteres en el PDF:** las fuentes estándar solo cubren alfabetos de Europa occidental; el resto (por ejemplo, chino o emojis) aparece como `?`. El CSV los conserva.
+- **Etiquetas en el panel:** se separan por comas. Una etiqueta creada por la API que contenga una coma se conserva mientras no edites ese campo; si lo editas, se divide.
 - **Edición simultánea:** si dos personas guardan el mismo ticket, prevalece el último cambio.
 - **Auditoría y notificaciones:** viven en memoria como el resto de datos, se pierden al reiniciar y crecen sin límite mientras la aplicación esté en marcha. Las notificaciones no se pueden marcar como leídas.
 - **Enlaces de invitación:** el token viaja en la dirección. La aplicación no lo escribe en su log, pero un proxy intermedio podría registrarlo.
