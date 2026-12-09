@@ -7,10 +7,12 @@ from pydantic import TypeAdapter
 from sqlalchemy.orm import Session
 
 from ticketflow.clock import Clock
-from ticketflow.models import Organization, User
+from ticketflow.models import Organization, Role, Ticket, User
 from ticketflow.repositories.organizations import OrganizationRepository
+from ticketflow.repositories.tickets import TicketRepository
 from ticketflow.repositories.users import UserRepository
 from ticketflow.schemas.organization import FixtureOrganization
+from ticketflow.schemas.ticket import FixtureTicket
 from ticketflow.schemas.user import FixtureUser
 from ticketflow.security import PasswordHasher
 
@@ -41,7 +43,38 @@ def load_fixtures(session: Session, fixtures_dir: Path, hasher: PasswordHasher, 
                 created_at=clock.now(),
             )
         )
+    _load_tickets(session, fixtures_dir, users, by_name)
     session.commit()
+
+
+def _load_tickets(
+    session: Session, fixtures_dir: Path, users: UserRepository, organizations: dict[str, Organization]
+) -> None:
+    tickets = TicketRepository(session)
+    for item in _read(fixtures_dir / "tickets.json", FixtureTicket):
+        organization = organizations.get(item.organization)
+        creator = users.get_by_email(item.creator)
+        assignee = users.get_by_email(item.assignee) if item.assignee else None
+        if organization is None or creator is None or creator.organization is not organization:
+            raise ValueError(f"The creator of ticket {item.title!r} is not in its organization")
+        if item.assignee and (
+            assignee is None or assignee.organization is not organization or assignee.role != Role.AGENT
+        ):
+            raise ValueError(f"The assignee of ticket {item.title!r} is not an agent of its organization")
+        ticket = Ticket(
+            organization_id=organization.id,
+            title=item.title,
+            description=item.description,
+            priority=item.priority,
+            status=item.status,
+            category=item.category,
+            creator=creator,
+            assignee=assignee,
+            created_at=item.created_at,
+            updated_at=item.created_at,
+        )
+        ticket.set_tags(item.tags)
+        tickets.add(ticket)
 
 
 def _read[T](path: Path, schema: type[T]) -> list[T]:

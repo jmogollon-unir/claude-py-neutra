@@ -15,8 +15,10 @@ from ticketflow.database import Database
 from ticketflow.errors import DomainError, NotAuthenticated
 from ticketflow.routers.api import auth as api_auth
 from ticketflow.routers.api import organizations as api_organizations
+from ticketflow.routers.api import tickets as api_tickets
 from ticketflow.routers.api import users as api_users
 from ticketflow.routers.web import auth as web_auth
+from ticketflow.routers.web import tickets as web_tickets
 from ticketflow.routers.web import users as web_users
 from ticketflow.routers.web.common import redirect, render
 from ticketflow.security import PasswordHasher
@@ -56,8 +58,10 @@ def create_app(
     app.include_router(api_auth.router)
     app.include_router(api_organizations.router)
     app.include_router(api_users.router)
+    app.include_router(api_tickets.router)
     app.include_router(web_auth.router)
     app.include_router(web_users.router)
+    app.include_router(web_tickets.router)
     app.mount("/app/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
     return app
 

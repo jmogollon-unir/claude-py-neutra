@@ -67,3 +67,28 @@ class CannotModifySelf(DomainError):
 class InvalidInvitation(DomainError):
     status_code = 400
     message = "La invitación no es válida o ha caducado. Pide que te envíen otra."
+
+
+class NoOrganization(DomainError):
+    status_code = 403
+    message = "Necesitas pertenecer a una organización para usar los tickets."
+
+
+class TicketNotFound(DomainError):
+    status_code = 404
+    message = "El ticket no existe."
+
+
+class TicketClosed(DomainError):
+    status_code = 409
+    message = "El ticket está cerrado y no admite cambios."
+
+
+class InvalidAssignee(DomainError):
+    status_code = 422
+    message = "Solo se puede asignar un agente activo de la organización del ticket."
+
+
+class OrganizationRequired(DomainError):
+    status_code = 422
+    message = "Indica la organización del ticket."

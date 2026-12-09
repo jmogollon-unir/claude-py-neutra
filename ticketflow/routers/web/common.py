@@ -8,8 +8,8 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, ValidationError
 
+from ticketflow.labels import PRIORITY_LABELS, ROLE_LABELS, STATUS_LABELS
 from ticketflow.models import Role, User
-from ticketflow.roles import ROLE_LABELS
 from ticketflow.routers.dependencies import AuthServiceDep
 from ticketflow.routers.web.csrf import CSRF_COOKIE, csrf_token_for, verify_csrf
 
@@ -22,10 +22,28 @@ FIELD_ERRORS = {
     "code": "Introduce el código que has recibido.",
     "role": "Elige un rol válido.",
     "token": "La invitación no es válida o ha caducado. Pide que te envíen otra.",
+    "title": "El título es obligatorio (máximo 200 caracteres).",
+    "description": "La descripción es obligatoria (máximo 10000 caracteres).",
+    "priority": "Elige una prioridad válida.",
+    "status": "Elige un estado válido.",
+    "category": "La categoría es obligatoria (máximo 60 caracteres).",
+    "tags": "Usa como máximo 10 etiquetas de hasta 40 caracteres.",
+    "tag": "La etiqueta admite hasta 40 caracteres.",
+    "assignee_id": "Elige un agente válido.",
+    "organization_id": "Elige una organización válida.",
+    "q": "El texto de búsqueda admite hasta 200 caracteres.",
+    "created_from": "La fecha inicial no es válida.",
+    "created_to": "La fecha final no es válida o es anterior a la inicial.",
+    "sort": "No se puede ordenar por ese campo.",
+    "dir": "El sentido de la ordenación debe ser asc o desc.",
+    "page": "El número de página no es válido.",
+    "page_size": "El tamaño de página debe estar entre 1 y 100.",
 }
 
 templates = Jinja2Templates(directory=Path(__file__).resolve().parents[2] / "templates")
-templates.env.globals.update(role_labels=ROLE_LABELS, Role=Role)
+templates.env.globals.update(
+    role_labels=ROLE_LABELS, priority_labels=PRIORITY_LABELS, status_labels=STATUS_LABELS, Role=Role
+)
 
 FormField = Annotated[str, Form()]
 Protected = [Depends(verify_csrf)]
@@ -60,7 +78,7 @@ def redirect(url: str) -> RedirectResponse:
     return RedirectResponse(url, status_code=status.HTTP_303_SEE_OTHER)
 
 
-def parse_form[T: BaseModel](model: type[T], **values: str) -> tuple[T | None, list[str]]:
+def parse_form[T: BaseModel](model: type[T], **values: Any) -> tuple[T | None, list[str]]:
     try:
         return model.model_validate(values), []
     except ValidationError as error:

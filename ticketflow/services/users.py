@@ -8,6 +8,7 @@ from ticketflow.models import Organization, Role, User
 from ticketflow.repositories.auth_sessions import AuthSessionRepository
 from ticketflow.repositories.organizations import OrganizationRepository
 from ticketflow.repositories.password_reset_codes import PasswordResetCodeRepository
+from ticketflow.repositories.tickets import TicketRepository
 from ticketflow.repositories.users import UserRepository
 from ticketflow.services.permissions import require_user_manager
 
@@ -20,6 +21,7 @@ class UserService:
         self._organizations = OrganizationRepository(session)
         self._auth_sessions = AuthSessionRepository(session)
         self._reset_codes = PasswordResetCodeRepository(session)
+        self._tickets = TicketRepository(session)
 
     def list_members(self, actor: User, organization_id: int) -> tuple[Organization, list[User]]:
         organization = require_user_manager(actor, self._organizations, organization_id)
@@ -27,6 +29,8 @@ class UserService:
 
     def change_role(self, actor: User, organization_id: int, user_id: int, role: Role) -> User:
         user = self._manageable_member(actor, organization_id, user_id)
+        if user.role == Role.AGENT and role != Role.AGENT:
+            self._tickets.release_unfinished(user.id, self._clock.now())
         user.role = role
         self._session.commit()
         return user
@@ -38,6 +42,7 @@ class UserService:
         # So that reactivating the account does not bring old sessions or codes back to life.
         self._auth_sessions.revoke_all_for_user(user.id, now)
         self._reset_codes.invalidate_all_for_user(user.id, now)
+        self._tickets.release_unfinished(user.id, now)
         self._session.commit()
         return user
 

@@ -13,7 +13,7 @@ from ticketflow.repositories.auth_sessions import AuthSessionRepository
 from ticketflow.repositories.invitations import InvitationRepository
 from ticketflow.repositories.organizations import OrganizationRepository
 from ticketflow.repositories.users import UserRepository
-from ticketflow.roles import ROLE_LABELS
+from ticketflow.labels import ROLE_LABELS
 from ticketflow.schemas.invitation import InvitationAccept, InvitationCreate
 from ticketflow.security import PasswordHasher, generate_invitation_token, hash_invitation_token
 from ticketflow.services.email import EmailMessage, EmailSender

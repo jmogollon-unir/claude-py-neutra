@@ -2,7 +2,7 @@
 
 Plataforma de gestión de incidencias de soporte técnico para varias organizaciones.
 
-**Módulos implementados:** 1. Autenticación y sesiones. 2. Organizaciones, usuarios y roles.
+**Módulos implementados:** 1. Autenticación y sesiones. 2. Organizaciones, usuarios y roles. 3. Gestión de tickets.
 
 **Pila:** Python 3.15.3, FastAPI, SQLAlchemy 2 sobre SQLite en memoria, Jinja2, Pydantic v2 y pytest.
 
@@ -29,7 +29,7 @@ pytest
 
 ## Usuarios de prueba
 
-Se cargan al arrancar desde `fixtures/organizations.json` y `fixtures/users.json`. Son credenciales de demostración: arranca con `TICKETFLOW_LOAD_FIXTURES=false` en cualquier entorno expuesto.
+Se cargan al arrancar desde `fixtures/organizations.json`, `fixtures/users.json` y `fixtures/tickets.json`. Son credenciales de demostración: arranca con `TICKETFLOW_LOAD_FIXTURES=false` en cualquier entorno expuesto.
 
 | Correo | Contraseña | Rol | Organización |
 |---|---|---|---|
@@ -123,6 +123,77 @@ El correo contiene un enlace a `/app/invitations/accept?token=...` de un solo us
 - Invitar otra vez al mismo correo desde la misma organización anula el enlace anterior.
 - Si varias organizaciones invitan al mismo correo, se queda con la primera que acepte.
 
+## Tickets
+
+Cada ticket pertenece a una organización y tiene título, descripción, prioridad, estado, categoría, etiquetas, creador, agente asignado y fechas de creación y actualización.
+
+| Campo | Valores |
+|---|---|
+| `priority` | `low` (baja), `medium` (media, por defecto), `high` (alta), `urgent` (urgente) |
+| `status` | `open` (abierto), `in_progress` (en progreso), `on_hold` (en espera), `resolved` (resuelto), `closed` (cerrado) |
+| `category` | Texto libre de hasta 60 caracteres; `general` por defecto |
+| `tags` | Hasta 10 etiquetas de hasta 40 caracteres |
+
+La categoría y las etiquetas se guardan en minúsculas.
+
+### Permisos
+
+| Operación | Admin. global | Admin. de organización | Agente | Cliente |
+|---|---|---|---|---|
+| Ver, listar y contar | Todos | Los de su organización | Los de su organización | Solo los suyos |
+| Crear | Indicando la organización | Sí | Sí | Sí |
+| Editar título, descripción, prioridad, categoría y etiquetas | Sí | Sí | Sí | Los suyos, si no están cerrados |
+| Cambiar estado y asignar agente | Sí | Sí | Sí | No |
+| Eliminar | Sí | Sí | No | No |
+
+- Un ticket que no puedes ver responde `404`.
+- Quien no pertenece a ninguna organización (salvo el administrador global) recibe `403`.
+- Solo se puede asignar un usuario activo con rol `agent` de la organización del ticket.
+- Se permite pasar de cualquier estado a cualquier otro.
+- Si se desactiva a un agente o deja de serlo, sus tickets que no estén resueltos ni cerrados quedan sin asignar.
+- Una organización desactivada no admite tickets nuevos.
+- Eliminar borra el ticket definitivamente; su número no se reutiliza.
+
+### API
+
+| Método y ruta (bajo `/api/v1`) | Cuerpo | Respuesta |
+|---|---|---|
+| `POST /tickets` | `title`, `description`; opcionales `priority`, `category`, `tags`, `organization_id` | `201` ticket |
+| `GET /tickets` | — | `200` página de resultados |
+| `GET /tickets/status-counts` | — | `200` número de tickets por estado y `total` |
+| `GET /tickets/{id}` | — | `200` ticket |
+| `PATCH /tickets/{id}` | Solo los campos que cambian | `200` ticket |
+| `PUT /tickets/{id}/status` | `status` | `200` ticket |
+| `PUT /tickets/{id}/assignee` | `assignee_id` (`null` para quitar la asignación) | `200` ticket |
+| `DELETE /tickets/{id}` | — | `204` |
+
+`GET /tickets/status-counts` admite `organization_id`.
+
+### Búsqueda, filtros, orden y paginación
+
+Parámetros de `GET /tickets`. Todos son opcionales y se combinan entre sí (deben cumplirse todos).
+
+| Parámetro | Descripción |
+|---|---|
+| `q` | Texto contenido en el título o la descripción, sin distinguir mayúsculas ni tildes (por ello `n` también encuentra `ñ`) |
+| `status`, `priority`, `category`, `tag` | Coincidencia exacta |
+| `assignee_id`, `organization_id` | Por identificador; nunca amplían lo que puedes ver |
+| `created_from`, `created_to` | Fechas `AAAA-MM-DD` en UTC, ambas incluidas |
+| `sort` | `created_at` (por defecto), `updated_at`, `id`, `organization_id`, `title`, `description`, `priority`, `status`, `category`, `tags`, `creator_id`, `creator_name`, `assignee_id`, `assignee_name` |
+| `dir` | `desc` (por defecto) o `asc` |
+| `page`, `page_size` | Página desde 1; tamaño de 1 a 100 (20 por defecto) |
+
+La prioridad se ordena de baja a urgente y el estado según el orden de la tabla anterior. `tags` ordena por la primera etiqueta alfabética. Los valores vacíos van siempre al final.
+
+Un parámetro desconocido o con un valor no válido devuelve `422`.
+
+```bash
+curl "http://127.0.0.1:8000/api/v1/tickets?q=correo&status=open&sort=priority&dir=desc" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+La respuesta incluye `items`, `total`, `page`, `page_size` y `pages`.
+
 ## Panel web
 
 | Ruta | Página |
@@ -134,8 +205,11 @@ El correo contiene un enlace a `/app/invitations/accept?token=...` de un solo us
 | `/app` | Datos del usuario y cierre de sesión (requiere sesión) |
 | `/app/users` | Usuarios de la organización y formulario de invitación. El administrador global elige antes la organización |
 | `/app/invitations/accept` | Aceptación de una invitación |
+| `/app/tickets` | Lista de tickets con búsqueda, filtros, orden y paginación |
+| `/app/tickets/new` | Creación de un ticket |
+| `/app/tickets/{id}/edit` | Consulta y edición; el personal cambia aquí también el estado y el agente |
 
-Crear y desactivar organizaciones, cambiar roles y desactivar usuarios se hace por la API.
+Crear y desactivar organizaciones, cambiar roles, desactivar usuarios y eliminar tickets se hace por la API.
 
 ## Comportamiento de seguridad
 
@@ -158,6 +232,8 @@ ticketflow/
   config.py        configuración desde variables de entorno
   database.py      SQLite en memoria
   security.py      hashes, tokens y códigos
+  text.py          comparación de texto sin mayúsculas ni tildes
+  labels.py        nombres en español de roles, prioridades y estados
   routers/         api/ (REST) y web/ (panel)
   services/        reglas de negocio, correo y carga de fixtures
   repositories/    acceso a datos
@@ -175,4 +251,7 @@ tests/             pruebas
 - **Fuerza bruta:** no hay límite de frecuencia en el inicio de sesión, el registro ni la solicitud de códigos.
 - **Enumeración de cuentas:** el registro responde `409` si el correo ya existe, por lo que permite saber si está registrado. La recuperación y el inicio de sesión no lo revelan en su respuesta.
 - **Invitaciones:** no se pueden consultar ni cancelar las pendientes; una enviada a un correo equivocado sigue siendo válida hasta que caduca.
+- **Búsqueda:** recorre todos los tickets visibles; es suficiente para datos en memoria, no para volúmenes grandes.
+- **Edición simultánea:** si dos personas guardan el mismo ticket, prevalece el último cambio.
+- **Historial:** no se registra quién cambió qué ni cuándo.
 - **Enlaces en los logs:** el token de invitación viaja en la dirección, así que el log de accesos del servidor lo registra.

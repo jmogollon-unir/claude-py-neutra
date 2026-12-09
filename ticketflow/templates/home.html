@@ -8,6 +8,7 @@
   <dd>{{ role_labels[user.role] }}</dd>
   {% if user.organization %}<dt>Organización</dt><dd>{{ user.organization.name }}</dd>{% endif %}
 </dl>
+{% if user.organization or user.role == Role.ADMIN %}<p><a href="/app/tickets">Tickets</a></p>{% endif %}
 {% if user.role in (Role.ADMIN, Role.ORG_ADMIN) %}<p><a href="/app/users">Gestionar usuarios</a></p>{% endif %}
 <form method="post" action="/app/logout">
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

@@ -83,3 +83,11 @@ def invite(client: TestClient, email: str, role: str = "agent", organization_id:
 
 def token_in(mailbox: InMemoryEmailSender) -> str:
     return re.search(r"/app/invitations/accept\?token=([\w-]+)", mailbox.outbox[-1].body).group(1)
+
+
+def join(client: TestClient, mailbox: InMemoryEmailSender, email: str, role: str, organization_id: int = ACME):
+    """Add a member through an invitation and return their credentials."""
+    assert invite(client, email, role, organization_id, by=ADMIN).status_code == 201
+    payload = {"token": token_in(mailbox), "full_name": email.split("@")[0], "password": "una-clave-larga"}
+    assert client.post("/api/v1/invitations/accept", json=payload).status_code == 200
+    return email, "una-clave-larga"

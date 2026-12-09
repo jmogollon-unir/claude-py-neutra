@@ -6,13 +6,13 @@ from typing import Annotated
 from fastapi import Depends, Path, Request
 from sqlalchemy.orm import Session
 
+from ticketflow.schemas.types import MAX_ID
 from ticketflow.services.auth import AuthService
 from ticketflow.services.invitations import InvitationService
 from ticketflow.services.organizations import OrganizationService
+from ticketflow.services.tickets import TicketService
 from ticketflow.services.users import UserService
 
-# Largest id SQLite can hold; anything bigger is a validation error instead of a crash.
-MAX_ID = 2**63 - 1
 DbId = Annotated[int, Path(ge=1, le=MAX_ID)]
 
 
@@ -40,6 +40,10 @@ def get_organization_service(request: Request, session: SessionDep) -> Organizat
     return OrganizationService(session, request.app.state.clock)
 
 
+def get_ticket_service(request: Request, session: SessionDep) -> TicketService:
+    return TicketService(session, request.app.state.clock)
+
+
 def get_user_service(request: Request, session: SessionDep) -> UserService:
     return UserService(session, request.app.state.clock)
 
@@ -47,4 +51,5 @@ def get_user_service(request: Request, session: SessionDep) -> UserService:
 AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
 InvitationServiceDep = Annotated[InvitationService, Depends(get_invitation_service)]
 OrganizationServiceDep = Annotated[OrganizationService, Depends(get_organization_service)]
+TicketServiceDep = Annotated[TicketService, Depends(get_ticket_service)]
 UserServiceDep = Annotated[UserService, Depends(get_user_service)]

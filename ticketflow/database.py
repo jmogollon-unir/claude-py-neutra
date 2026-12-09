@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from ticketflow.models import Base
+from ticketflow.text import fold
 
 
 class Database:
@@ -20,7 +21,7 @@ class Database:
             connect_args={"check_same_thread": False},
             poolclass=StaticPool,
         )
-        event.listen(self.engine, "connect", _enable_foreign_keys)
+        event.listen(self.engine, "connect", _prepare_connection)
         self._session_factory = sessionmaker(self.engine, expire_on_commit=False)
 
     def create_schema(self) -> None:
@@ -33,5 +34,6 @@ class Database:
         self.engine.dispose()
 
 
-def _enable_foreign_keys(dbapi_connection, _connection_record) -> None:
+def _prepare_connection(dbapi_connection, _connection_record) -> None:
     dbapi_connection.execute("PRAGMA foreign_keys=ON")
+    dbapi_connection.create_function("fold", 1, fold, deterministic=True)

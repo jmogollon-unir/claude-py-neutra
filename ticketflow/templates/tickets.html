@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Tickets{% endblock %}
+{% macro options(items, labels, selected) %}
+  {% for item in items %}
+  <option value="{{ item.value }}"{% if item.value == selected %} selected{% endif %}>{{ labels[item] }}</option>
+  {% endfor %}
+{% endmacro %}
+{% block content %}
+<h1>Tickets</h1>
+<p><a href="/app">Inicio</a> · <a href="/app/tickets/new">Nuevo ticket</a></p>
+
+<form method="get" action="/app/tickets" class="filters">
+  <label>Texto <input name="q" value="{{ values.q or '' }}" maxlength="200"></label>
+  <label>Estado
+    <select name="status"><option value="">Todos</option>{{ options(statuses, status_labels, values.status) }}</select>
+  </label>
+  <label>Prioridad
+    <select name="priority"><option value="">Todas</option>{{ options(priorities, priority_labels, values.priority) }}</select>
+  </label>
+  <label>Categoría <input name="category" value="{{ values.category or '' }}" maxlength="60"></label>
+  <label>Etiqueta <input name="tag" value="{{ values.tag or '' }}" maxlength="40"></label>
+  {% if user.role == Role.ADMIN %}
+  <label>Organización
+    <select name="organization_id">
+      <option value="">Todas</option>
+      {% for organization in organizations %}
+      <option value="{{ organization.id }}"{% if organization.id|string == values.organization_id %} selected{% endif %}>{{ organization.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  {% endif %}
+  {% if user.role != Role.CLIENT %}
+  <label>Agente
+    <select name="assignee_id">
+      <option value="">Todos</option>
+      {% for agent in agents %}
+      <option value="{{ agent.id }}"{% if agent.id|string == values.assignee_id %} selected{% endif %}>{{ agent.full_name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  {% endif %}
+  <label>Creado desde <input type="date" name="created_from" value="{{ values.created_from or '' }}"></label>
+  <label>Creado hasta <input type="date" name="created_to" value="{{ values.created_to or '' }}"></label>
+  <label>Ordenar por
+    <select name="sort">
+      {% for field, label in sort_labels.items() %}
+      <option value="{{ field.value }}"{% if field == query.sort %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Sentido
+    <select name="dir">
+      {% for direction in directions %}
+      <option value="{{ direction.value }}"{% if direction == query.dir %} selected{% endif %}>{{ "Ascendente" if direction.value == "asc" else "Descendente" }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button type="submit">Buscar</button>
+  <a href="/app/tickets">Limpiar</a>
+</form>
+
+<p>{{ total }} {{ "ticket" if total == 1 else "tickets" }}</p>
+<div class="table-scroll">
+  <table>
+    <thead>
+      <tr><th>N.º</th><th>Título</th><th>Estado</th><th>Prioridad</th><th>Categoría</th><th>Etiquetas</th><th>Creador</th><th>Agente</th><th>Creado</th></tr>
+    </thead>
+    <tbody>
+      {% for ticket in tickets %}
+      <tr>
+        <td>{{ ticket.id }}</td>
+        <td><a href="/app/tickets/{{ ticket.id }}/edit">{{ ticket.title }}</a></td>
+        <td>{{ status_labels[ticket.status] }}</td>
+        <td>{{ priority_labels[ticket.priority] }}</td>
+        <td>{{ ticket.category }}</td>
+        <td>{{ ticket.tags|join(", ") }}</td>
+        <td>{{ ticket.creator_name }}</td>
+        <td>{{ ticket.assignee_name or "Sin asignar" }}</td>
+        <td>{{ ticket.created_at.strftime("%d/%m/%Y") }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="9">No hay tickets que mostrar.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p>
+  {% if query.page > 1 %}<a href="{{ page_url([query.page - 1, pages]|min) }}">Anterior</a> · {% endif %}
+  Página {{ query.page }} de {{ pages }}
+  {% if query.page < pages %} · <a href="{{ page_url(query.page + 1) }}">Siguiente</a>{% endif %}
+</p>
+{% endblock %}
