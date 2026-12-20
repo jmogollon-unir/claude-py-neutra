@@ -1,0 +1,2137 @@
+{
+    "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+    "version": "2.1.0",
+    "runs": [
+        {
+            "tool": {
+                "driver": {
+                    "name": "SnykCode",
+                    "semanticVersion": "1.1308.4",
+                    "version": "1.1308.4",
+                    "informationUri": "https://docs.snyk.io/",
+                    "rules": [
+                        {
+                            "id": "python/NoHardcodedCredentials",
+                            "name": "NoHardcodedCredentials",
+                            "shortDescription": {
+                                "text": "Use of Hardcoded Credentials"
+                            },
+                            "defaultConfiguration": {
+                                "level": "note"
+                            },
+                            "help": {
+                                "markdown": "\n## Details\n\nDevelopers may use hardcoded credentials for convenience when coding in order to simplify their workflow. While they are responsible for removing these before production, occasionally this task may fall through the cracks. This also becomes a maintenance challenge when credentials are re-used across multiple applications.\n\nOnce attackers gain access, they may take advantage of privilege level to remove or alter data, take down a site or app, or hold any of the above for ransom. The risk across multiple similar projects is even greater. If code containing the credentials is reused across multiple projects, they will all be compromised.\n\n## Best practices for prevention\n* Plan software architecture such that keys and passwords are always stored outside the code, wherever possible.\n* Plan encryption into software architecture for all credential information and ensure proper handling of keys, credentials, and passwords.\n* Prompt for a secure password on first login rather than hard-code a default password.\n* If a hardcoded password or credential must be used, limit its use, for example, to system console users rather than via the network.\n* Use strong hashes for inbound password authentication, ideally with randomly assigned salts to increase the difficulty level in case of brute-force attack.",
+                                "text": ""
+                            },
+                            "properties": {
+                                "tags": [
+                                    "python",
+                                    "NoHardcodedCredentials",
+                                    "Security"
+                                ],
+                                "categories": [
+                                    "Security"
+                                ],
+                                "exampleCommitFixes": [],
+                                "exampleCommitDescriptions": [],
+                                "precision": "very-high",
+                                "repoDatasetSize": 0,
+                                "cwe": [
+                                    "CWE-798"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "python/NoHardcodedPasswords",
+                            "name": "NoHardcodedPasswords",
+                            "shortDescription": {
+                                "text": "Use of Hardcoded Passwords"
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning"
+                            },
+                            "help": {
+                                "markdown": "\n## Details\n\nDevelopers may use hardcoded passwords during development to streamline setup or simplify authentication while testing. Although these passwords are intended to be removed before deployment, they are sometimes inadvertently left in the code. This introduces serious security risks, especially if the password grants elevated privileges or is reused across multiple systems.\n\nAn attacker who discovers a hardcoded password can potentially gain unauthorized access, escalate privileges, exfiltrate sensitive data, or disrupt service availability. If the password is reused across different environments or applications, the compromise can spread quickly and broadly.\n\n## Best practices for prevention\n* Plan software architecture such that keys and passwords are always stored outside the code, wherever possible.\n* Plan encryption into software architecture for all credential information and ensure proper handling of keys, credentials, and passwords.\n* Prompt for a secure password on first login rather than hard-code a default password.\n* If a hardcoded password or credential must be used, limit its use, for example, to system console users rather than via the network.\n* Use strong hashes for inbound password authentication, ideally with randomly assigned salts to increase the difficulty level in case of brute-force attack.",
+                                "text": ""
+                            },
+                            "properties": {
+                                "tags": [
+                                    "python",
+                                    "NoHardcodedPasswords",
+                                    "Security"
+                                ],
+                                "categories": [
+                                    "Security"
+                                ],
+                                "exampleCommitFixes": [],
+                                "exampleCommitDescriptions": [],
+                                "precision": "very-high",
+                                "repoDatasetSize": 0,
+                                "cwe": [
+                                    "CWE-798",
+                                    "CWE-259"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "python/NoHardcodedPasswords/test",
+                            "name": "NoHardcodedPasswords/test",
+                            "shortDescription": {
+                                "text": "Use of Hardcoded Passwords"
+                            },
+                            "defaultConfiguration": {
+                                "level": "note"
+                            },
+                            "help": {
+                                "markdown": "\n## Details\n\nDevelopers may use hardcoded passwords during development to streamline setup or simplify authentication while testing. Although these passwords are intended to be removed before deployment, they are sometimes inadvertently left in the code. This introduces serious security risks, especially if the password grants elevated privileges or is reused across multiple systems.\n\nAn attacker who discovers a hardcoded password can potentially gain unauthorized access, escalate privileges, exfiltrate sensitive data, or disrupt service availability. If the password is reused across different environments or applications, the compromise can spread quickly and broadly.\n\n## Best practices for prevention\n* Plan software architecture such that keys and passwords are always stored outside the code, wherever possible.\n* Plan encryption into software architecture for all credential information and ensure proper handling of keys, credentials, and passwords.\n* Prompt for a secure password on first login rather than hard-code a default password.\n* If a hardcoded password or credential must be used, limit its use, for example, to system console users rather than via the network.\n* Use strong hashes for inbound password authentication, ideally with randomly assigned salts to increase the difficulty level in case of brute-force attack.",
+                                "text": ""
+                            },
+                            "properties": {
+                                "tags": [
+                                    "python",
+                                    "NoHardcodedPasswords",
+                                    "Security",
+                                    "InTest"
+                                ],
+                                "categories": [
+                                    "Security",
+                                    "InTest"
+                                ],
+                                "exampleCommitFixes": [],
+                                "exampleCommitDescriptions": [],
+                                "precision": "very-high",
+                                "repoDatasetSize": 0,
+                                "cwe": [
+                                    "CWE-798",
+                                    "CWE-259"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "python/disabled~verification~on~decode/test",
+                            "name": "disabled~verification~on~decode/test",
+                            "shortDescription": {
+                                "text": "Improper Verification of Cryptographic Signature"
+                            },
+                            "defaultConfiguration": {
+                                "level": "note"
+                            },
+                            "help": {
+                                "markdown": "\n## Details\n\nThe application fails to verify the signature of the JWT token when it is decoded. This does not ensure integrity of the token and could lead to usage of tampered or other invalid JWT tokens.\n\n\n## Best practices for prevention\n* Always verify the JWT token before using it to ensure the integrity of the token\n\n\n## References\n\n* [CWE-347](https://cwe.mitre.org/data/definitions/347.html)",
+                                "text": ""
+                            },
+                            "properties": {
+                                "tags": [
+                                    "python",
+                                    "disabled~verification~on~decode",
+                                    "Security",
+                                    "InTest"
+                                ],
+                                "categories": [
+                                    "Security",
+                                    "InTest"
+                                ],
+                                "exampleCommitFixes": [],
+                                "exampleCommitDescriptions": [],
+                                "precision": "very-high",
+                                "repoDatasetSize": 0,
+                                "cwe": [
+                                    "CWE-347"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            },
+            "results": [
+                {
+                    "ruleId": "python/NoHardcodedCredentials",
+                    "ruleIndex": 0,
+                    "level": "note",
+                    "message": {
+                        "text": "Do not hardcode credentials in code. Found hardcoded credential used in here.",
+                        "markdown": "Do not hardcode credentials in code. Found {0} credential used in here.",
+                        "arguments": [
+                            "[hardcoded](0)"
+                        ]
+                    },
+                    "locations": [
+                        {
+                            "id": 0,
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "ticketflow/models/audit.py",
+                                    "uriBaseId": "%SRCROOT%"
+                                },
+                                "region": {
+                                    "startLine": 13,
+                                    "endLine": 13,
+                                    "startColumn": 5,
+                                    "endColumn": 10
+                                }
+                            }
+                        }
+                    ],
+                    "fingerprints": {
+                        "snyk/asset/finding/v1": "267b45ea-1c77-4447-931c-8833ce0a4a26",
+                        "identity": "267b45ea-1c77-4447-931c-8833ce0a4a26",
+                        "0": "84e29c78b55eb1057cef79917ebe2750bdfd19c91e185d3630c99a94176d9650",
+                        "1": "b37185f4.9475d3bc.79e62dc9.93fc68c1.11b45ee9.a1632d4f.4f0e1e5e.4ff73267.b37185f4.9475d3bc.79e62dc9.93fc68c1.11b45ee9.a1632d4f.4f0e1e5e.4ff73267"
+                    },
+                    "codeFlows": [
+                        {
+                            "threadFlows": [
+                                {
+                                    "locations": [
+                                        {
+                                            "location": {
+                                                "id": 0,
+                                                "physicalLocation": {
+                                                    "artifactLocation": {
+                                                        "uri": "ticketflow/models/audit.py",
+                                                        "uriBaseId": "%SRCROOT%"
+                                                    },
+                                                    "region": {
+                                                        "startLine": 13,
+                                                        "endLine": 13,
+                                                        "startColumn": 13,
+                                                        "endColumn": 25
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "properties": {
+                        "isAutofixable": true,
+                        "priorityScore": 204,
+                        "priorityScoreFactors": [
+                            {
+                                "label": true,
+                                "type": "hotFileSource"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "ruleId": "python/NoHardcodedPasswords",
+                    "ruleIndex": 1,
+                    "level": "warning",
+                    "message": {
+                        "text": "Do not hardcode passwords in code. Found hardcoded password used in PASSWORD_RESET_REQUESTED.",
+                        "markdown": "Do not hardcode passwords in code. Found hardcoded password used in {0}.",
+                        "arguments": [
+                            "[PASSWORD_RESET_REQUESTED](0)"
+                        ]
+                    },
+                    "locations": [
+                        {
+                            "id": 0,
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "ticketflow/models/audit.py",
+                                    "uriBaseId": "%SRCROOT%"
+                                },
+                                "region": {
+                                    "startLine": 16,
+                                    "endLine": 16,
+                                    "startColumn": 5,
+                                    "endColumn": 29
+                                }
+                            }
+                        }
+                    ],
+                    "fingerprints": {
+                        "0": "f5e815c26d0eca8068252a00d043034d413a0001a1dbca34882fd89d83322679",
+                        "1": "e39152e4.9475d3bc.278ab93a.a8f4c525.11b45ee9.f3ccaba0.c8d5d6db.4c5593e8.e39152e4.9475d3bc.278ab93a.a8f4c525.11b45ee9.f3ccaba0.c8d5d6db.4c5593e8",
+                        "snyk/asset/finding/v1": "19f2d999-cdcb-4fe1-9d44-218f7691382e",
+                        "identity": "19f2d999-cdcb-4fe1-9d44-218f7691382e"
+                    },
+                    "codeFlows": [
+                        {
+                            "threadFlows": [
+                                {
+                                    "locations": [
+                                        {
+                                            "location": {
+                                                "id": 0,
+                                                "physicalLocation": {
+                                                    "artifactLocation": {
+                                                        "uri": "ticketflow/models/audit.py",
+                                                        "uriBaseId": "%SRCROOT%"
+                                                    },
+                                                    "region": {
+                                                        "startLine": 16,
+                                                        "endLine": 16,
+                                                        "startColumn": 5,
+                                                        "endColumn": 29
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "properties": {
+                        "isAutofixable": true,
+                        "priorityScore": 366,
+                        "priorityScoreFactors": [
+                            {
+                                "label": true,
+                                "type": "multipleOccurrence"
+                            },
+                            {
+                                "label": true,
+                                "type": "hotFileSource"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "ruleId": "python/NoHardcodedPasswords",
+                    "ruleIndex": 1,
+                    "level": "warning",
+                    "message": {
+                        "text": "Do not hardcode passwords in code. Found hardcoded password used in PASSWORD_RESET.",
+                        "markdown": "Do not hardcode passwords in code. Found hardcoded password used in {0}.",
+                        "arguments": [
+                            "[PASSWORD_RESET](0)"
+                        ]
+                    },
+                    "locations": [
+                        {
+                            "id": 0,
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "ticketflow/models/audit.py",
+                                    "uriBaseId": "%SRCROOT%"
+                                },
+                                "region": {
+                                    "startLine": 17,
+                                    "endLine": 17,
+                                    "startColumn": 5,
+                                    "endColumn": 19
+                                }
+                            }
+                        }
+                    ],
+                    "fingerprints": {
+                        "identity": "d5f92aae-80be-486a-b07c-73fda5580024",
+                        "0": "d63f6ea72227b2c67e9e922c1c694131400c932185b5ec3e1bf2c23b70b6f42a",
+                        "1": "e39152e4.9475d3bc.278ab93a.a8f4c525.11b45ee9.f3ccaba0.62a01722.b03f14d7.e39152e4.9475d3bc.278ab93a.a8f4c525.11b45ee9.f3ccaba0.62a01722.b03f14d7",
+                        "snyk/asset/finding/v1": "d5f92aae-80be-486a-b07c-73fda5580024"
+                    },
+                    "codeFlows": [
+                        {
+                            "threadFlows": [
+                                {
+                                    "locations": [
+                                        {
+                                            "location": {
+                                                "id": 0,
+                                                "physicalLocation": {
+                                                    "artifactLocation": {
+                                                        "uri": "ticketflow/models/audit.py",
+                                                        "uriBaseId": "%SRCROOT%"
+                                                    },
+                                                    "region": {
+                                                        "startLine": 17,
+                                                        "endLine": 17,
+                                                        "startColumn": 5,
+                                                        "endColumn": 19
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "properties": {
+                        "isAutofixable": true,
+                        "priorityScore": 366,
+                        "priorityScoreFactors": [
+                            {
+                                "label": true,
+                                "type": "multipleOccurrence"
+                            },
+                            {
+                                "label": true,
+                                "type": "hotFileSource"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "ruleId": "python/NoHardcodedPasswords",
+                    "ruleIndex": 1,
+                    "level": "warning",
+                    "message": {
+                        "text": "Do not hardcode passwords in code. Found hardcoded password used in a dictionary key.",
+                        "markdown": "Do not hardcode passwords in code. Found {0} password used in a dictionary key.",
+                        "arguments": [
+                            "[hardcoded](0)"
+                        ]
+                    },
+                    "locations": [
+                        {
+                            "id": 0,
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "ticketflow/routers/web/common.py",
+                                    "uriBaseId": "%SRCROOT%"
+                                },
+                                "region": {
+                                    "startLine": 20,
+                                    "endLine": 20,
+                                    "startColumn": 5,
+                                    "endColumn": 70
+                                }
+                            }
+                        }
+                    ],
+                    "fingerprints": {
+                        "snyk/asset/finding/v1": "763a5afc-1e13-421b-8245-5597c8fd3535",
+                        "identity": "763a5afc-1e13-421b-8245-5597c8fd3535",
+                        "0": "971bd2e2db2472247a1f5b554fc64c18ae1643598d9a252ab53c8304720d356d",
+                        "1": "16691f08.46500c5c.79e62dc9.84279ba5.479f8acd.54072ab9.6f18cbaf.742d9b21.a6b41d6e.abdd0198.4d464878.b15143f4.c274abab.69fc066d.59463a61.f46ed94e"
+                    },
+                    "codeFlows": [
+                        {
+                            "threadFlows": [
+                                {
+                                    "locations": [
+                                        {
+                                            "location": {
+                                                "id": 0,
+                                                "physicalLocation": {
+                                                    "artifactLocation": {
+                                                        "uri": "ticketflow/routers/web/common.py",
+                                                        "uriBaseId": "%SRCROOT%"
+                                                    },
+                                                    "region": {
+                                                        "startLine": 20,
+                                                        "endLine": 20,
+                                                        "startColumn": 17,
+                                                        "endColumn": 70
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "properties": {
+                        "isAutofixable": true,
+                        "priorityScore": 366,
+                        "priorityScoreFactors": [
+                            {
+                                "label": true,
+                                "type": "multipleOccurrence"
+                            },
+                            {
+                                "label": true,
+                                "type": "hotFileSource"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "ruleId": "python/NoHardcodedPasswords",
+                    "ruleIndex": 1,
+                    "level": "warning",
+                    "message": {
+                        "text": "Do not hardcode passwords in code. Found hardcoded password used in a dictionary key.",
+                        "markdown": "Do not hardcode passwords in code. Found {0} password used in a dictionary key.",
+                        "arguments": [
+                            "[hardcoded](0)"
+                        ]
+                    },
+                    "locations": [
+                        {
+                            "id": 0,
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "ticketflow/routers/web/common.py",
+                                    "uriBaseId": "%SRCROOT%"
+                                },
+                                "region": {
+                                    "startLine": 21,
+                                    "endLine": 21,
+                                    "startColumn": 5,
+                                    "endColumn": 80
+                                }
+                            }
+                        }
+                    ],
+                    "fingerprints": {
+                        "identity": "1bed7c80-594a-4698-903b-1ce4638eb2cc",
+                        "0": "5694184ef27c663923baf50084a3ac8be712e7e2a8abdbd63debbe5bcbc2e0a5",
+                        "1": "16691f08.46500c5c.79e62dc9.84279ba5.479f8acd.a1632d4f.6f18cbaf.742d9b21.a6b41d6e.abdd0198.4d464878.b15143f4.c274abab.69fc066d.59463a61.f46ed94e",
+                        "snyk/asset/finding/v1": "1bed7c80-594a-4698-903b-1ce4638eb2cc"
+                    },
+                    "codeFlows": [
+                        {
+                            "threadFlows": [
+                                {
+                                    "locations": [
+                                        {
+                                            "location": {
+                                                "id": 0,
+                                                "physicalLocation": {
+                                                    "artifactLocation": {
+                                                        "uri": "ticketflow/routers/web/common.py",
+                                                        "uriBaseId": "%SRCROOT%"
+                                                    },
+                                                    "region": {
+                                                        "startLine": 21,
+                                                        "endLine": 21,
+                                                        "startColumn": 21,
+                                                        "endColumn": 80
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "properties": {
+                        "isAutofixable": true,
+                        "priorityScore": 366,
+                        "priorityScoreFactors": [
+                            {
+                                "label": true,
+                                "type": "multipleOccurrence"
+                            },
+                            {
+                                "label": true,
+                                "type": "hotFileSource"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "ruleId": "python/NoHardcodedPasswords/test",
+                    "ruleIndex": 2,
+                    "level": "note",
+                    "message": {
+                        "text": "Do not hardcode passwords in code. Found hardcoded password used in PASSWORD.",
+                        "markdown": "Do not hardcode passwords in code. Found {0} password used in {1}.",
+                        "arguments": [
+                            "[hardcoded](0)",
+                            "[PASSWORD](1)"
+                        ]
+                    },
+                    "locations": [
+                        {
+                            "id": 0,
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "tests/conftest.py",
+                                    "uriBaseId": "%SRCROOT%"
+                                },
+                                "region": {
+                                    "startLine": 14,
+                                    "endLine": 14,
+                                    "startColumn": 1,
+                                    "endColumn": 9
+                                }
+                            }
+                        }
+                    ],
+                    "fingerprints": {
+                        "identity": "f97f5b66-acc5-42ab-8b99-b4b840a5991e",
+                        "0": "b16dbf316eb17799d10c02d2e36f9b3f54816d02d73b9e7be997b290bf78787a",
+                        "1": "16691f08.b5a115c3.79e62dc9.233a24e6.0dc70900.a1632d4f.665c0e97.742d9b21.2d06e3d6.b5a115c3.79e62dc9.6483b32f.0dc70900.a1632d4f.665c0e97.742d9b21",
+                        "snyk/asset/finding/v1": "f97f5b66-acc5-42ab-8b99-b4b840a5991e"
+                    },
+                    "codeFlows": [
+                        {
+                            "threadFlows": [
+                                {
+                                    "locations": [
+                                        {
+                                            "location": {
+                                                "id": 0,
+                                                "physicalLocation": {
+                                                    "artifactLocation": {
+                                                        "uri": "tests/conftest.py",
+                                                        "uriBaseId": "%SRCROOT%"
+                                                    },
+                                                    "region": {
+                                                        "startLine": 14,
+                                                        "endLine": 14,
+                                                        "startColumn": 12,
+                                                        "endColumn": 30
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "location": {
+                                                "id": 1,
+                                                "physicalLocation": {
+                                                    "artifactLocation": {
+                                                        "uri": "tests/conftest.py",
+                                                        "uriBaseId": "%SRCROOT%"
+                                                    },
+                                                    "region": {
+                                                        "startLine": 14,
+                                                        "endLine": 14,
+                                                        "startColumn": 1,
+                                                        "endColumn": 9
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "properties": {
+                        "isAutofixable": true,
+                        "priorityScore": 276,
+                        "priorityScoreFactors": [
+                            {
+                                "label": true,
+                                "type": "multipleOccurrence"
+                            },
+                            {
+                                "label": true,
+                                "type": "hotFileSource"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "ruleId": "python/NoHardcodedPasswords/test",
+                    "ruleIndex": 2,
+                    "level": "note",
+                    "message": {
+                        "text": "Do not hardcode passwords in code. Found hardcoded password used in PASSWORD.",
+                        "markdown": "Do not hardcode passwords in code. Found {0} password used in {1}.",
+                        "arguments": [
+                            "[hardcoded](0)",
+                            "[PASSWORD](1)"
+                        ]
+                    },
+                    "locations": [
+                        {
+                            "id": 0,
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "tests/test_integration.py",
+                                    "uriBaseId": "%SRCROOT%"
+                                },
+                                "region": {
+                                    "startLine": 12,
+                                    "endLine": 12,
+                                    "startColumn": 1,
+                                    "endColumn": 9
+                                }
+                            }
+                        }
+                    ],
+                    "fingerprints": {
+                        "identity": "0f7e3cf0-eaab-4bc7-8ce1-e46083ffbd4c",
+                        "0": "eb1f739076fc03fb16955181ac414c1f9565f4b48644046c607a3afcb96d7a85",
+                        "1": "16691f08.b5a115c3.79e62dc9.233a24e6.457db528.83edd983.665c0e97.742d9b21.2d06e3d6.b5a115c3.79e62dc9.6483b32f.457db528.83edd983.665c0e97.742d9b21",
+                        "snyk/asset/finding/v1": "0f7e3cf0-eaab-4bc7-8ce1-e46083ffbd4c"
+                    },
+                    "codeFlows": [
+                        {
+                            "threadFlows": [
+                                {
+                                    "locations": [
+                                        {
+                                            "location": {
+                                                "id": 0,
+                                                "physicalLocation": {
+                                                    "artifactLocation": {
+                                                        "uri": "tests/test_integration.py",
+                                                        "uriBaseId": "%SRCROOT%"
+                                                    },
+                                                    "region": {
+                                                        "startLine": 12,
+                                                        "endLine": 12,
+                                                        "startColumn": 12,
+                                                        "endColumn": 29
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "location": {
+                                                "id": 1,
+                                                "physicalLocation": {
+                                                    "artifactLocation": {
+                                                        "uri": "tests/test_integration.py",
+                                                        "uriBaseId": "%SRCROOT%"
+                                                    },
+                                                    "region": {
+                                                        "startLine": 12,
+                                                        "endLine": 12,
+                                                        "startColumn": 1,
+                                                        "endColumn": 9
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "properties": {
+                        "isAutofixable": true,
+                        "priorityScore": 276,
+                        "priorityScoreFactors": [
+                            {
+                                "label": true,
+                                "type": "multipleOccurrence"
+                            },
+                            {
+                                "label": true,
+                                "type": "hotFileSource"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "ruleId": "python/NoHardcodedPasswords/test",
+                    "ruleIndex": 2,
+                    "level": "note",
+                    "message": {
+                        "text": "Do not hardcode passwords in code. Found hardcoded password used in PASSWORD.",
+                        "markdown": "Do not hardcode passwords in code. Found {0} password used in {1}.",
+                        "arguments": [
+                            "[hardcoded](0)",
+                            "[PASSWORD](1)"
+                        ]
+                    },
+                    "locations": [
+                        {
+                            "id": 0,
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "tests/test_invitations.py",
+                                    "uriBaseId": "%SRCROOT%"
+                                },
+                                "region": {
+                                    "startLine": 19,
+                                    "endLine": 19,
+                                    "startColumn": 1,
+                                    "endColumn": 9
+                                }
+                            }
+                        }
+                    ],
+                    "fingerprints": {
+                        "1": "39169993.7dc62db9.79e62dc9.233a24e6.457db528.83edd983.665c0e97.742d9b21.2d06e3d6.7dc62db9.79e62dc9.6483b32f.457db528.83edd983.665c0e97.742d9b21",
+                        "snyk/asset/finding/v1": "9ee16930-ed4c-450f-ac5b-c2bf1ddc28fb",
+                        "identity": "9ee16930-ed4c-450f-ac5b-c2bf1ddc28fb",
+                        "0": "02ce6cb4b22de14db6ad67c6b191c4868e8f0333aff4aacc766007c374aae7cb"
+                    },
+                    "codeFlows": [
+                        {
+                            "threadFlows": [
+                                {
+                                    "locations": [
+                                        {
+                                            "location": {
+                                                "id": 0,
+                                                "physicalLocation": {
+                                                    "artifactLocation": {
+                                                        "uri": "tests/test_invitations.py",
+                                                        "uriBaseId": "%SRCROOT%"
+                                                    },
+                                                    "region": {
+                                                        "startLine": 19,
+                                                        "endLine": 19,
+                                                        "startColumn": 12,
+                                                        "endColumn": 29
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "location": {
+                                                "id": 1,
+                                                "physicalLocation": {
+                                                    "artifactLocation": {
+                                                        "uri": "tests/test_invitations.py",
+                                                        "uriBaseId": "%SRCROOT%"
+                                                    },
+                                                    "region": {
+                                                        "startLine": 19,
+                                                        "endLine": 19,
+                                                        "startColumn": 1,
+                                                        "endColumn": 9
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "properties": {
+                        "isAutofixable": true,
+                        "priorityScore": 276,
+                        "priorityScoreFactors": [
+                            {
+                                "label": true,
+                                "type": "multipleOccurrence"
+                            },
+                            {
+                                "label": true,
+                                "type": "hotFileSource"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "ruleId": "python/NoHardcodedPasswords/test",
+                    "ruleIndex": 2,
+                    "level": "note",
+                    "message": {
+                        "text": "Do not hardcode passwords in code. Found hardcoded password used in a dictionary key.",
+                        "markdown": "Do not hardcode passwords in code. Found {0} password used in a dictionary key.",
+                        "arguments": [
+                            "[hardcoded](0)"
+                        ]
+                    },
+                    "locations": [
+                        {
+                            "id": 0,
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "tests/conftest.py",
+                                    "uriBaseId": "%SRCROOT%"
+                                },
+                                "region": {
+                                    "startLine": 54,
+                                    "endLine": 54,
+                                    "startColumn": 62,
+                                    "endColumn": 82
+                                }
+                            }
+                        }
+                    ],
+                    "fingerprints": {
+                        "1": "16691f08.384d621a.8936a0bb.0a90b72d.42e20447.ba14daf2.665c0e97.0990edd8.a40e0650.ecc4e7fd.79e62dc9.139c59a8.42e20447.ba14daf2.665c0e97.d5c196e5",
+                        "snyk/asset/finding/v1": "c9b5c0d0-d5eb-4f63-9ef6-06b87ed53204",
+                        "identity": "c9b5c0d0-d5eb-4f63-9ef6-06b87ed53204",
+                        "0": "de31feb29e977a0490ecf04f1110f890a9e4b7e3fb8f666a3e9a4245633e3468"
+                    },
+                    "codeFlows": [
+                        {
+                            "threadFlows": [
+                                {
+                                    "locations": [
+                                        {
+                                            "location": {
+                                                "id": 0,
+                                                "physicalLocation": {
+                                                    "artifactLocation": {
+                                                        "uri": "tests/conftest.py",
+                                                        "uriBaseId": "%SRCROOT%"
+                                                    },
+                                                    "region": {
+                                                        "startLine": 14,
+                                                        "endLine": 14,
+                                                        "startColumn": 12,
+                                                        "endColumn": 30
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "properties": {
+                        "isAutofixable": true,
+                        "priorityScore": 276,
+                        "priorityScoreFactors": [
+                            {
+                                "label": true,
+                                "type": "multipleOccurrence"
+                            },
+                            {
+                                "label": true,
+                                "type": "hotFileSource"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "ruleId": "python/NoHardcodedPasswords/test",
+                    "ruleIndex": 2,
+                    "level": "note",
+                    "message": {
+                        "text": "Do not hardcode passwords in code. Found hardcoded password used in a dictionary key.",
+                        "markdown": "Do not hardcode passwords in code. Found {0} password used in a dictionary key.",
+                        "arguments": [
+                            "[hardcoded](0)"
+                        ]
+                    },
+                    "locations": [
+                        {
+                            "id": 0,
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "tests/conftest.py",
+                                    "uriBaseId": "%SRCROOT%"
+                                },
+                                "region": {
+                                    "startLine": 91,
+                                    "endLine": 91,
+                                    "startColumn": 78,
+                                    "endColumn": 107
+                                }
+                            }
+                        }
+                    ],
+                    "fingerprints": {
+                        "identity": "ad7f0693-cfd4-455f-b585-b56a05e909c6",
+                        "0": "bb365086a5358936e8e4b9bdc44238eaf5c584219fd7acf5f50f1cb474075246",
+                        "1": "a6b41d6e.a8e1b879.a4a86735.84279ba5.457db528.83edd983.a2237efa.f46ed94e.a6b41d6e.e2161b8a.a4a86735.84279ba5.457db528.83edd983.a2237efa.f46ed94e",
+                        "snyk/asset/finding/v1": "ad7f0693-cfd4-455f-b585-b56a05e909c6"
+                    },
+                    "codeFlows": [
+                        {
+                            "threadFlows": [
+                                {
+                                    "locations": [
+                                        {
+                                            "location": {
+                                                "id": 0,
+                                                "physicalLocation": {
+                                                    "artifactLocation": {
+                                                        "uri": "tests/conftest.py",
+                                                        "uriBaseId": "%SRCROOT%"
+                                                    },
+                                                    "region": {
+                                                        "startLine": 91,
+                                                        "endLine": 91,
+                                                        "startColumn": 90,
+                                                        "endColumn": 107
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "properties": {
+                        "isAutofixable": true,
+                        "priorityScore": 276,
+                        "priorityScoreFactors": [
+                            {
+                                "label": true,
+                                "type": "multipleOccurrence"
+                            },
+                            {
+                                "label": true,
+                                "type": "hotFileSource"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "ruleId": "python/NoHardcodedPasswords/test",
+                    "ruleIndex": 2,
+                    "level": "note",
+                    "message": {
+                        "text": "Do not hardcode passwords in code. Found hardcoded password used in a dictionary key.",
+                        "markdown": "Do not hardcode passwords in code. Found {0} password used in a dictionary key.",
+                        "arguments": [
+                            "[hardcoded](0)"
+                        ]
+                    },
+                    "locations": [
+                        {
+                            "id": 0,
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "tests/test_audit.py",
+                                    "uriBaseId": "%SRCROOT%"
+                                },
+                                "region": {
+                                    "startLine": 137,
+                                    "endLine": 137,
+                                    "startColumn": 54,
+                                    "endColumn": 85
+                                }
+                            }
+                        }
+                    ],
+                    "fingerprints": {
+                        "identity": "67b4216d-e920-498e-beb5-49cc6d01f310",
+                        "0": "01b712dae8bc3595c84223883facb07ea5ec86e173ab5d9aff47597f5fa751b9",
+                        "1": "16691f08.a8e1b879.a4a86735.84279ba5.45c94de2.2ae3aab0.6f18cbaf.95e89853.16691f08.a8e1b879.a4a86735.84279ba5.42e20447.2ae3aab0.6f18cbaf.95e89853",
+                        "snyk/asset/finding/v1": "67b4216d-e920-498e-beb5-49cc6d01f310"
+                    },
+                    "codeFlows": [
+                        {
+                            "threadFlows": [
+                                {
+                                    "locations": [
+                                        {
+                                            "location": {
+                                                "id": 0,
+                                                "physicalLocation": {
+                                                    "artifactLocation": {
+                                                        "uri": "tests/test_audit.py",
+                                                        "uriBaseId": "%SRCROOT%"
+                                                    },
+                                                    "region": {
+                                                        "startLine": 137,
+                                                        "endLine": 137,
+                                                        "startColumn": 66,
+                                                        "endColumn": 85
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "properties": {
+                        "isAutofixable": true,
+                        "priorityScore": 276,
+                        "priorityScoreFactors": [
+                            {
+                                "label": true,
+                                "type": "multipleOccurrence"
+                            },
+                            {
+                                "label": true,
+                                "type": "hotFileSource"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "ruleId": "python/NoHardcodedPasswords/test",
+                    "ruleIndex": 2,
+                    "level": "note",
+                    "message": {
+                        "text": "Do not hardcode passwords in code. Found hardcoded password used in a dictionary key.",
+                        "markdown": "Do not hardcode passwords in code. Found {0} password used in a dictionary key.",
+                        "arguments": [
+                            "[hardcoded](0)"
+                        ]
+                    },
+                    "locations": [
+                        {
+                            "id": 0,
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "tests/test_audit.py",
+                                    "uriBaseId": "%SRCROOT%"
+                                },
+                                "region": {
+                                    "startLine": 141,
+                                    "endLine": 141,
+                                    "startColumn": 48,
+                                    "endColumn": 84
+                                }
+                            }
+                        }
+                    ],
+                    "fingerprints": {
+                        "identity": "5572da5b-9f35-4494-9527-3fc92ab8e678",
+                        "0": "9b909a0fcc850ca7a8ef18c9c6efc1cf1a7fac5451713fd07a5a867f69287feb",
+                        "1": "a6b41d6e.170ebe1f.79e62dc9.ef463c52.df920da2.3df0c333.a2237efa.f46ed94e.a6b41d6e.170ebe1f.79e62dc9.ef463c52.42e20447.73cfdf26.a2237efa.f46ed94e",
+                        "snyk/asset/finding/v1": "5572da5b-9f35-4494-9527-3fc92ab8e678"
+                    },
+                    "codeFlows": [
+                        {
+                            "threadFlows": [
+                                {
+                                    "locations": [
+                                        {
+                                            "location": {
+                                                "id": 0,
+                                                "physicalLocation": {
+                                                    "artifactLocation": {
+                                                        "uri": "tests/test_audit.py",
+                                                        "uriBaseId": "%SRCROOT%"
+                                                    },
+                                                    "region": {
+                                                        "startLine": 141,
+                                                        "endLine": 141,
+                                                        "startColumn": 64,
+                                                        "endColumn": 84
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "properties": {
+                        "isAutofixable": true,
+                        "priorityScore": 276,
+                        "priorityScoreFactors": [
+                            {
+                                "label": true,
+                                "type": "multipleOccurrence"
+                            },
+                            {
+                                "label": true,
+                                "type": "hotFileSource"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "ruleId": "python/NoHardcodedPasswords/test",
+                    "ruleIndex": 2,
+                    "level": "note",
+                    "message": {
+                        "text": "Do not hardcode passwords in code. Found hardcoded password used in a dictionary key.",
+                        "markdown": "Do not hardcode passwords in code. Found {0} password used in a dictionary key.",
+                        "arguments": [
+                            "[hardcoded](0)"
+                        ]
+                    },
+                    "locations": [
+                        {
+                            "id": 0,
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "tests/test_auth_api.py",
+                                    "uriBaseId": "%SRCROOT%"
+                                },
+                                "region": {
+                                    "startLine": 7,
+                                    "endLine": 7,
+                                    "startColumn": 75,
+                                    "endColumn": 104
+                                }
+                            }
+                        }
+                    ],
+                    "fingerprints": {
+                        "snyk/asset/finding/v1": "466bd53e-ddde-4eee-a76f-89edef2264cb",
+                        "identity": "466bd53e-ddde-4eee-a76f-89edef2264cb",
+                        "0": "1e32fb10fa7ad4fae2c5675a6d9a29ae3a242610acfba19c53d7153cf4bf2636",
+                        "1": "43668373.46500c5c.79e62dc9.84279ba5.457db528.83edd983.25498469.742d9b21.43668373.036bb8dc.79e62dc9.84279ba5.457db528.83edd983.25498469.742d9b21"
+                    },
+                    "codeFlows": [
+                        {
+                            "threadFlows": [
+                                {
+                                    "locations": [
+                                        {
+                                            "location": {
+                                                "id": 0,
+                                                "physicalLocation": {
+                                                    "artifactLocation": {
+                                                        "uri": "tests/test_auth_api.py",
+                                                        "uriBaseId": "%SRCROOT%"
+                                                    },
+                                                    "region": {
+                                                        "startLine": 7,
+                                                        "endLine": 7,
+                                                        "startColumn": 87,
+                                                        "endColumn": 104
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "properties": {
+                        "isAutofixable": true,
+                        "priorityScore": 276,
+                        "priorityScoreFactors": [
+                            {
+                                "label": true,
+                                "type": "multipleOccurrence"
+                            },
+                            {
+                                "label": true,
+                                "type": "hotFileSource"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "ruleId": "python/NoHardcodedPasswords/test",
+                    "ruleIndex": 2,
+                    "level": "note",
+                    "message": {
+                        "text": "Do not hardcode passwords in code. Found hardcoded password used in a dictionary key.",
+                        "markdown": "Do not hardcode passwords in code. Found {0} password used in a dictionary key.",
+                        "arguments": [
+                            "[hardcoded](0)"
+                        ]
+                    },
+                    "locations": [
+                        {
+                            "id": 0,
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "tests/test_integration.py",
+                                    "uriBaseId": "%SRCROOT%"
+                                },
+                                "region": {
+                                    "startLine": 16,
+                                    "endLine": 16,
+                                    "startColumn": 51,
+                                    "endColumn": 71
+                                }
+                            }
+                        }
+                    ],
+                    "fingerprints": {
+                        "0": "296b06f533de8abafb9d0ce8fd715b9b691d4781cea9bef8ee0e55a881c89583",
+                        "1": "16691f08.9dc2f629.a4a86735.84279ba5.457db528.83edd983.665c0e97.95e89853.16691f08.9dc2f629.a4a86735.84279ba5.457db528.83edd983.665c0e97.95e89853",
+                        "snyk/asset/finding/v1": "b52d568f-f61c-4fec-ba76-95c1065c53c4",
+                        "identity": "b52d568f-f61c-4fec-ba76-95c1065c53c4"
+                    },
+                    "codeFlows": [
+                        {
+                            "threadFlows": [
+                                {
+                                    "locations": [
+                                        {
+                                            "location": {
+                                                "id": 0,
+                                                "physicalLocation": {
+                                                    "artifactLocation": {
+                                                        "uri": "tests/test_integration.py",
+                                                        "uriBaseId": "%SRCROOT%"
+                                                    },
+                                                    "region": {
+                                                        "startLine": 12,
+                                                        "endLine": 12,
+                                                        "startColumn": 12,
+                                                        "endColumn": 29
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "properties": {
+                        "isAutofixable": true,
+                        "priorityScore": 276,
+                        "priorityScoreFactors": [
+                            {
+                                "label": true,
+                                "type": "multipleOccurrence"
+                            },
+                            {
+                                "label": true,
+                                "type": "hotFileSource"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "ruleId": "python/NoHardcodedPasswords/test",
+                    "ruleIndex": 2,
+                    "level": "note",
+                    "message": {
+                        "text": "Do not hardcode passwords in code. Found hardcoded password used in a dictionary key.",
+                        "markdown": "Do not hardcode passwords in code. Found {0} password used in a dictionary key.",
+                        "arguments": [
+                            "[hardcoded](0)"
+                        ]
+                    },
+                    "locations": [
+                        {
+                            "id": 0,
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "tests/test_integration.py",
+                                    "uriBaseId": "%SRCROOT%"
+                                },
+                                "region": {
+                                    "startLine": 56,
+                                    "endLine": 56,
+                                    "startColumn": 61,
+                                    "endColumn": 85
+                                }
+                            }
+                        }
+                    ],
+                    "fingerprints": {
+                        "0": "bd19124f3a5e6b3b66184a49bdb23255d5f830d1a366172d7c6e0e18fad43044",
+                        "1": "a6b41d6e.a8e1b879.79e62dc9.ef463c52.457db528.83edd983.665c0e97.f46ed94e.a6b41d6e.a8e1b879.79e62dc9.8f1a247d.457db528.83edd983.665c0e97.f46ed94e",
+                        "snyk/asset/finding/v1": "8bd44581-1279-4079-a32c-0088f079f10f",
+                        "identity": "8bd44581-1279-4079-a32c-0088f079f10f"
+                    },
+                    "codeFlows": [
+                        {
+                            "threadFlows": [
+                                {
+                                    "locations": [
+                                        {
+                                            "location": {
+                                                "id": 0,
+                                                "physicalLocation": {
+                                                    "artifactLocation": {
+                                                        "uri": "tests/test_integration.py",
+                                                        "uriBaseId": "%SRCROOT%"
+                                                    },
+                                                    "region": {
+                                                        "startLine": 12,
+                                                        "endLine": 12,
+                                                        "startColumn": 12,
+                                                        "endColumn": 29
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "properties": {
+                        "isAutofixable": true,
+                        "priorityScore": 276,
+                        "priorityScoreFactors": [
+                            {
+                                "label": true,
+                                "type": "multipleOccurrence"
+                            },
+                            {
+                                "label": true,
+                                "type": "hotFileSource"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "ruleId": "python/NoHardcodedPasswords/test",
+                    "ruleIndex": 2,
+                    "level": "note",
+                    "message": {
+                        "text": "Do not hardcode passwords in code. Found hardcoded password used in a dictionary key.",
+                        "markdown": "Do not hardcode passwords in code. Found {0} password used in a dictionary key.",
+                        "arguments": [
+                            "[hardcoded](0)"
+                        ]
+                    },
+                    "locations": [
+                        {
+                            "id": 0,
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "tests/test_invitations.py",
+                                    "uriBaseId": "%SRCROOT%"
+                                },
+                                "region": {
+                                    "startLine": 23,
+                                    "endLine": 23,
+                                    "startColumn": 56,
+                                    "endColumn": 76
+                                }
+                            }
+                        }
+                    ],
+                    "fingerprints": {
+                        "identity": "a1312168-69fd-42ae-9219-04b6f5c9c1ee",
+                        "0": "57e883c29b257ba63cc718ddae63f993df096c20de1099f06c9c8877f350bf85",
+                        "1": "16691f08.7e984890.a4a86735.1e8e7afe.45c94de2.7fd7ae94.df26aa41.95e89853.8a30cfc6.7e984890.a4a86735.1e8e7afe.457db528.83edd983.df26aa41.95e89853",
+                        "snyk/asset/finding/v1": "a1312168-69fd-42ae-9219-04b6f5c9c1ee"
+                    },
+                    "codeFlows": [
+                        {
+                            "threadFlows": [
+                                {
+                                    "locations": [
+                                        {
+                                            "location": {
+                                                "id": 0,
+                                                "physicalLocation": {
+                                                    "artifactLocation": {
+                                                        "uri": "tests/test_invitations.py",
+                                                        "uriBaseId": "%SRCROOT%"
+                                                    },
+                                                    "region": {
+                                                        "startLine": 19,
+                                                        "endLine": 19,
+                                                        "startColumn": 12,
+                                                        "endColumn": 29
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "properties": {
+                        "isAutofixable": true,
+                        "priorityScore": 276,
+                        "priorityScoreFactors": [
+                            {
+                                "label": true,
+                                "type": "multipleOccurrence"
+                            },
+                            {
+                                "label": true,
+                                "type": "hotFileSource"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "ruleId": "python/NoHardcodedPasswords/test",
+                    "ruleIndex": 2,
+                    "level": "note",
+                    "message": {
+                        "text": "Do not hardcode passwords in code. Found hardcoded password used in a dictionary key.",
+                        "markdown": "Do not hardcode passwords in code. Found {0} password used in a dictionary key.",
+                        "arguments": [
+                            "[hardcoded](0)"
+                        ]
+                    },
+                    "locations": [
+                        {
+                            "id": 0,
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "tests/test_invitations.py",
+                                    "uriBaseId": "%SRCROOT%"
+                                },
+                                "region": {
+                                    "startLine": 103,
+                                    "endLine": 103,
+                                    "startColumn": 82,
+                                    "endColumn": 97
+                                }
+                            }
+                        }
+                    ],
+                    "fingerprints": {
+                        "1": "69cb2fff.aca647be.79e62dc9.84279ba5.42e20447.ba14daf2.ae26ff9c.0990edd8.69cb2fff.ecc4e7fd.79e62dc9.139c59a8.42e20447.ba14daf2.75d4ed92.f72ce814",
+                        "snyk/asset/finding/v1": "116725ab-a1c7-457c-9dd2-38e3939615e9",
+                        "identity": "116725ab-a1c7-457c-9dd2-38e3939615e9",
+                        "0": "27355f28cba3ae4caace8bf20a289547ef634720ead87bb2319d3120d8646e64"
+                    },
+                    "codeFlows": [
+                        {
+                            "threadFlows": [
+                                {
+                                    "locations": [
+                                        {
+                                            "location": {
+                                                "id": 0,
+                                                "physicalLocation": {
+                                                    "artifactLocation": {
+                                                        "uri": "tests/test_invitations.py",
+                                                        "uriBaseId": "%SRCROOT%"
+                                                    },
+                                                    "region": {
+                                                        "startLine": 102,
+                                                        "endLine": 102,
+                                                        "startColumn": 11,
+                                                        "endColumn": 36
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "properties": {
+                        "isAutofixable": true,
+                        "priorityScore": 276,
+                        "priorityScoreFactors": [
+                            {
+                                "label": true,
+                                "type": "multipleOccurrence"
+                            },
+                            {
+                                "label": true,
+                                "type": "hotFileSource"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "ruleId": "python/NoHardcodedPasswords/test",
+                    "ruleIndex": 2,
+                    "level": "note",
+                    "message": {
+                        "text": "Do not hardcode passwords in code. Found hardcoded password used in a dictionary key.",
+                        "markdown": "Do not hardcode passwords in code. Found {0} password used in a dictionary key.",
+                        "arguments": [
+                            "[hardcoded](0)"
+                        ]
+                    },
+                    "locations": [
+                        {
+                            "id": 0,
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "tests/test_logs.py",
+                                    "uriBaseId": "%SRCROOT%"
+                                },
+                                "region": {
+                                    "startLine": 52,
+                                    "endLine": 52,
+                                    "startColumn": 58,
+                                    "endColumn": 88
+                                }
+                            }
+                        }
+                    ],
+                    "fingerprints": {
+                        "snyk/asset/finding/v1": "0792d46e-ac9f-4fc1-9f3e-d7c2f530910a",
+                        "identity": "0792d46e-ac9f-4fc1-9f3e-d7c2f530910a",
+                        "0": "7709a32c2cd44375e9ceee3db6fe52239006bf6e3401c1b25a3cef9fc6017b48",
+                        "1": "a6b41d6e.384d621a.baf45a85.a032cbe5.42e20447.ba14daf2.a2237efa.f46ed94e.a6b41d6e.ecc4e7fd.5604ac65.a032cbe5.42e20447.73cfdf26.a2237efa.f46ed94e"
+                    },
+                    "codeFlows": [
+                        {
+                            "threadFlows": [
+                                {
+                                    "locations": [
+                                        {
+                                            "location": {
+                                                "id": 0,
+                                                "physicalLocation": {
+                                                    "artifactLocation": {
+                                                        "uri": "tests/test_logs.py",
+                                                        "uriBaseId": "%SRCROOT%"
+                                                    },
+                                                    "region": {
+                                                        "startLine": 52,
+                                                        "endLine": 52,
+                                                        "startColumn": 70,
+                                                        "endColumn": 88
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "properties": {
+                        "isAutofixable": true,
+                        "priorityScore": 226,
+                        "priorityScoreFactors": [
+                            {
+                                "label": true,
+                                "type": "multipleOccurrence"
+                            },
+                            {
+                                "label": true,
+                                "type": "hotFileCodeFlow"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "ruleId": "python/NoHardcodedPasswords/test",
+                    "ruleIndex": 2,
+                    "level": "note",
+                    "message": {
+                        "text": "Do not hardcode passwords in code. Found hardcoded password used in a dictionary key.",
+                        "markdown": "Do not hardcode passwords in code. Found {0} password used in a dictionary key.",
+                        "arguments": [
+                            "[hardcoded](0)"
+                        ]
+                    },
+                    "locations": [
+                        {
+                            "id": 0,
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "tests/test_notifications.py",
+                                    "uriBaseId": "%SRCROOT%"
+                                },
+                                "region": {
+                                    "startLine": 98,
+                                    "endLine": 98,
+                                    "startColumn": 54,
+                                    "endColumn": 83
+                                }
+                            }
+                        }
+                    ],
+                    "fingerprints": {
+                        "1": "16691f08.a8e1b879.a4a86735.84279ba5.457db528.83edd983.6f18cbaf.95e89853.16691f08.a8e1b879.a4a86735.84279ba5.457db528.83edd983.6f18cbaf.95e89853",
+                        "snyk/asset/finding/v1": "21a6e9d7-1080-4712-b2e1-8681ddad9887",
+                        "identity": "21a6e9d7-1080-4712-b2e1-8681ddad9887",
+                        "0": "023016fb159bc61e4911c3b6ca029558e459a849f2f77dde8589392f20bb7372"
+                    },
+                    "codeFlows": [
+                        {
+                            "threadFlows": [
+                                {
+                                    "locations": [
+                                        {
+                                            "location": {
+                                                "id": 0,
+                                                "physicalLocation": {
+                                                    "artifactLocation": {
+                                                        "uri": "tests/test_notifications.py",
+                                                        "uriBaseId": "%SRCROOT%"
+                                                    },
+                                                    "region": {
+                                                        "startLine": 98,
+                                                        "endLine": 98,
+                                                        "startColumn": 66,
+                                                        "endColumn": 83
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "properties": {
+                        "isAutofixable": true,
+                        "priorityScore": 226,
+                        "priorityScoreFactors": [
+                            {
+                                "label": true,
+                                "type": "multipleOccurrence"
+                            },
+                            {
+                                "label": true,
+                                "type": "hotFileCodeFlow"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "ruleId": "python/NoHardcodedPasswords/test",
+                    "ruleIndex": 2,
+                    "level": "note",
+                    "message": {
+                        "text": "Do not hardcode passwords in code. Found hardcoded password used in a dictionary key.",
+                        "markdown": "Do not hardcode passwords in code. Found {0} password used in a dictionary key.",
+                        "arguments": [
+                            "[hardcoded](0)"
+                        ]
+                    },
+                    "locations": [
+                        {
+                            "id": 0,
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "tests/test_organizations.py",
+                                    "uriBaseId": "%SRCROOT%"
+                                },
+                                "region": {
+                                    "startLine": 74,
+                                    "endLine": 74,
+                                    "startColumn": 58,
+                                    "endColumn": 87
+                                }
+                            }
+                        }
+                    ],
+                    "fingerprints": {
+                        "identity": "fe0a5b04-6540-49ea-8228-b362571561e3",
+                        "0": "b1dae419d89d3cc08fdbc31b7c91f95711300789be6acbc1ddc302df847fce9a",
+                        "1": "16691f08.eefa4c80.a4a86735.6474262f.0aff2ddd.83edd983.84644087.0990edd8.16691f08.eefa4c80.a4a86735.6474262f.0aff2ddd.83edd983.84644087.0990edd8",
+                        "snyk/asset/finding/v1": "fe0a5b04-6540-49ea-8228-b362571561e3"
+                    },
+                    "codeFlows": [
+                        {
+                            "threadFlows": [
+                                {
+                                    "locations": [
+                                        {
+                                            "location": {
+                                                "id": 0,
+                                                "physicalLocation": {
+                                                    "artifactLocation": {
+                                                        "uri": "tests/test_organizations.py",
+                                                        "uriBaseId": "%SRCROOT%"
+                                                    },
+                                                    "region": {
+                                                        "startLine": 74,
+                                                        "endLine": 74,
+                                                        "startColumn": 70,
+                                                        "endColumn": 87
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "properties": {
+                        "isAutofixable": true,
+                        "priorityScore": 226,
+                        "priorityScoreFactors": [
+                            {
+                                "label": true,
+                                "type": "multipleOccurrence"
+                            },
+                            {
+                                "label": true,
+                                "type": "hotFileCodeFlow"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "ruleId": "python/NoHardcodedPasswords/test",
+                    "ruleIndex": 2,
+                    "level": "note",
+                    "message": {
+                        "text": "Do not hardcode passwords in code. Found hardcoded password used in a dictionary key.",
+                        "markdown": "Do not hardcode passwords in code. Found {0} password used in a dictionary key.",
+                        "arguments": [
+                            "[hardcoded](0)"
+                        ]
+                    },
+                    "locations": [
+                        {
+                            "id": 0,
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "tests/test_password_recovery.py",
+                                    "uriBaseId": "%SRCROOT%"
+                                },
+                                "region": {
+                                    "startLine": 7,
+                                    "endLine": 7,
+                                    "startColumn": 46,
+                                    "endColumn": 74
+                                }
+                            }
+                        }
+                    ],
+                    "fingerprints": {
+                        "0": "f767aa43ec7b469af2bbc25d54021361e1885f3962bb6f96532584f750f506a5",
+                        "1": "16691f08.7e984890.79e62dc9.2fd81e79.03d8e9d4.3df0c333.79786fb3.95e89853.a40e0650.7e984890.79e62dc9.56d6e483.03d8e9d4.a1632d4f.79786fb3.95e89853",
+                        "snyk/asset/finding/v1": "209f6947-5144-4801-ae4f-c7cdef79ff82",
+                        "identity": "209f6947-5144-4801-ae4f-c7cdef79ff82"
+                    },
+                    "codeFlows": [
+                        {
+                            "threadFlows": [
+                                {
+                                    "locations": [
+                                        {
+                                            "location": {
+                                                "id": 0,
+                                                "physicalLocation": {
+                                                    "artifactLocation": {
+                                                        "uri": "tests/test_password_recovery.py",
+                                                        "uriBaseId": "%SRCROOT%"
+                                                    },
+                                                    "region": {
+                                                        "startLine": 3,
+                                                        "endLine": 3,
+                                                        "startColumn": 16,
+                                                        "endColumn": 33
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "properties": {
+                        "isAutofixable": true,
+                        "priorityScore": 276,
+                        "priorityScoreFactors": [
+                            {
+                                "label": true,
+                                "type": "multipleOccurrence"
+                            },
+                            {
+                                "label": true,
+                                "type": "hotFileSource"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "ruleId": "python/NoHardcodedPasswords/test",
+                    "ruleIndex": 2,
+                    "level": "note",
+                    "message": {
+                        "text": "Do not hardcode passwords in code. Found hardcoded password used in a dictionary key.",
+                        "markdown": "Do not hardcode passwords in code. Found {0} password used in a dictionary key.",
+                        "arguments": [
+                            "[hardcoded](0)"
+                        ]
+                    },
+                    "locations": [
+                        {
+                            "id": 0,
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "tests/test_startup.py",
+                                    "uriBaseId": "%SRCROOT%"
+                                },
+                                "region": {
+                                    "startLine": 51,
+                                    "endLine": 51,
+                                    "startColumn": 60,
+                                    "endColumn": 89
+                                }
+                            }
+                        }
+                    ],
+                    "fingerprints": {
+                        "identity": "e68774c7-e562-40f9-89a8-669db318d6e6",
+                        "0": "cb0f231c76e637cf96931491d88f9d90d1a51d4b7bffea1e7476402695f97af0",
+                        "1": "16691f08.a2a7aee3.79e62dc9.84279ba5.457db528.83edd983.6f18cbaf.0990edd8.16691f08.a2a7aee3.5d4afc19.84279ba5.457db528.83edd983.e39d31a9.cf397f75",
+                        "snyk/asset/finding/v1": "e68774c7-e562-40f9-89a8-669db318d6e6"
+                    },
+                    "codeFlows": [
+                        {
+                            "threadFlows": [
+                                {
+                                    "locations": [
+                                        {
+                                            "location": {
+                                                "id": 0,
+                                                "physicalLocation": {
+                                                    "artifactLocation": {
+                                                        "uri": "tests/test_startup.py",
+                                                        "uriBaseId": "%SRCROOT%"
+                                                    },
+                                                    "region": {
+                                                        "startLine": 51,
+                                                        "endLine": 51,
+                                                        "startColumn": 72,
+                                                        "endColumn": 89
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "properties": {
+                        "isAutofixable": true,
+                        "priorityScore": 226,
+                        "priorityScoreFactors": [
+                            {
+                                "label": true,
+                                "type": "multipleOccurrence"
+                            },
+                            {
+                                "label": true,
+                                "type": "hotFileCodeFlow"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "ruleId": "python/NoHardcodedPasswords/test",
+                    "ruleIndex": 2,
+                    "level": "note",
+                    "message": {
+                        "text": "Do not hardcode passwords in code. Found hardcoded password used in a dictionary key.",
+                        "markdown": "Do not hardcode passwords in code. Found {0} password used in a dictionary key.",
+                        "arguments": [
+                            "[hardcoded](0)"
+                        ]
+                    },
+                    "locations": [
+                        {
+                            "id": 0,
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "tests/test_users.py",
+                                    "uriBaseId": "%SRCROOT%"
+                                },
+                                "region": {
+                                    "startLine": 127,
+                                    "endLine": 127,
+                                    "startColumn": 49,
+                                    "endColumn": 82
+                                }
+                            }
+                        }
+                    ],
+                    "fingerprints": {
+                        "identity": "da9dded0-5241-4946-a723-b2ad2ae508a7",
+                        "0": "44f49f5996cfd248ee570e88b81ad653906bc57c2f925cd8fe1cf3eaed1053ab",
+                        "1": "a6b41d6e.a8e1b879.79e62dc9.ef463c52.45c94de2.3df0c333.a2237efa.f46ed94e.a6b41d6e.a8e1b879.79e62dc9.ef463c52.42e20447.73cfdf26.a2237efa.f46ed94e",
+                        "snyk/asset/finding/v1": "da9dded0-5241-4946-a723-b2ad2ae508a7"
+                    },
+                    "codeFlows": [
+                        {
+                            "threadFlows": [
+                                {
+                                    "locations": [
+                                        {
+                                            "location": {
+                                                "id": 0,
+                                                "physicalLocation": {
+                                                    "artifactLocation": {
+                                                        "uri": "tests/test_users.py",
+                                                        "uriBaseId": "%SRCROOT%"
+                                                    },
+                                                    "region": {
+                                                        "startLine": 127,
+                                                        "endLine": 127,
+                                                        "startColumn": 65,
+                                                        "endColumn": 82
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "properties": {
+                        "isAutofixable": true,
+                        "priorityScore": 226,
+                        "priorityScoreFactors": [
+                            {
+                                "label": true,
+                                "type": "multipleOccurrence"
+                            },
+                            {
+                                "label": true,
+                                "type": "hotFileCodeFlow"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "ruleId": "python/NoHardcodedPasswords/test",
+                    "ruleIndex": 2,
+                    "level": "note",
+                    "message": {
+                        "text": "Do not hardcode passwords in code. Found hardcoded password used in NEW_PASSWORD.",
+                        "markdown": "Do not hardcode passwords in code. Found {0} password used in {1}.",
+                        "arguments": [
+                            "[hardcoded](0)",
+                            "[NEW_PASSWORD](1)"
+                        ]
+                    },
+                    "locations": [
+                        {
+                            "id": 0,
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "tests/test_password_recovery.py",
+                                    "uriBaseId": "%SRCROOT%"
+                                },
+                                "region": {
+                                    "startLine": 3,
+                                    "endLine": 3,
+                                    "startColumn": 1,
+                                    "endColumn": 13
+                                }
+                            }
+                        }
+                    ],
+                    "fingerprints": {
+                        "0": "483f738be3cb81428c176e106b8095c5d11affbc50fb67fbb111676b57f80018",
+                        "1": "288b5406.bd833cdc.79e62dc9.2fd81e79.03d8e9d4.a1632d4f.79786fb3.742d9b21.2d06e3d6.bd833cdc.79e62dc9.2fd81e79.03d8e9d4.a1632d4f.79786fb3.742d9b21",
+                        "snyk/asset/finding/v1": "6b6f3355-8819-41f3-818c-e87222b2be5f",
+                        "identity": "6b6f3355-8819-41f3-818c-e87222b2be5f"
+                    },
+                    "codeFlows": [
+                        {
+                            "threadFlows": [
+                                {
+                                    "locations": [
+                                        {
+                                            "location": {
+                                                "id": 0,
+                                                "physicalLocation": {
+                                                    "artifactLocation": {
+                                                        "uri": "tests/test_password_recovery.py",
+                                                        "uriBaseId": "%SRCROOT%"
+                                                    },
+                                                    "region": {
+                                                        "startLine": 3,
+                                                        "endLine": 3,
+                                                        "startColumn": 16,
+                                                        "endColumn": 33
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "location": {
+                                                "id": 1,
+                                                "physicalLocation": {
+                                                    "artifactLocation": {
+                                                        "uri": "tests/test_password_recovery.py",
+                                                        "uriBaseId": "%SRCROOT%"
+                                                    },
+                                                    "region": {
+                                                        "startLine": 3,
+                                                        "endLine": 3,
+                                                        "startColumn": 1,
+                                                        "endColumn": 13
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "properties": {
+                        "isAutofixable": true,
+                        "priorityScore": 276,
+                        "priorityScoreFactors": [
+                            {
+                                "label": true,
+                                "type": "multipleOccurrence"
+                            },
+                            {
+                                "label": true,
+                                "type": "hotFileSource"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "ruleId": "python/disabled~verification~on~decode/test",
+                    "ruleIndex": 3,
+                    "level": "note",
+                    "message": {
+                        "text": "The integrity check disable against the received token which might be tampered with.",
+                        "markdown": "The integrity check disable against the received token which might be tampered with.",
+                        "arguments": []
+                    },
+                    "locations": [
+                        {
+                            "id": 0,
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "tests/test_auth_api.py",
+                                    "uriBaseId": "%SRCROOT%"
+                                },
+                                "region": {
+                                    "startLine": 77,
+                                    "endLine": 77,
+                                    "startColumn": 14,
+                                    "endColumn": 24
+                                }
+                            }
+                        }
+                    ],
+                    "fingerprints": {
+                        "0": "1573ed7e1bbf9160e71aafa61a07ea39ad659a4eebee394ac963f6d8122aa6a1",
+                        "1": "895cdec6.0942783e.79e62dc9.139c59a8.4c29e7d1.ba14daf2.081ac3f4.71588c4d.895cdec6.0942783e.79e62dc9.03c431cc.96983840.ba14daf2.cbfa2b68.71588c4d",
+                        "snyk/asset/finding/v1": "624a82ff-3f0a-4cb9-9445-e1e5abcda76e",
+                        "identity": "624a82ff-3f0a-4cb9-9445-e1e5abcda76e"
+                    },
+                    "codeFlows": [
+                        {
+                            "threadFlows": [
+                                {
+                                    "locations": [
+                                        {
+                                            "location": {
+                                                "id": 0,
+                                                "physicalLocation": {
+                                                    "artifactLocation": {
+                                                        "uri": "tests/test_auth_api.py",
+                                                        "uriBaseId": "%SRCROOT%"
+                                                    },
+                                                    "region": {
+                                                        "startLine": 77,
+                                                        "endLine": 77,
+                                                        "startColumn": 14,
+                                                        "endColumn": 24
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "properties": {
+                        "isAutofixable": true,
+                        "priorityScore": 204,
+                        "priorityScoreFactors": [
+                            {
+                                "label": true,
+                                "type": "hotFileSource"
+                            }
+                        ]
+                    }
+                }
+            ],
+            "properties": {
+                "coverage": [
+                    {
+                        "files": 2,
+                        "isSupported": true,
+                        "lang": ".html",
+                        "type": "SUPPORTED"
+                    },
+                    {
+                        "files": 87,
+                        "isSupported": true,
+                        "lang": ".py",
+                        "type": "SUPPORTED"
+                    },
+                    {
+                        "files": 14,
+                        "isSupported": false,
+                        "lang": ".html",
+                        "type": "FAILED_PARSING"
+                    }
+                ]
+            },
+            "automationDetails": {
+                "id": "Snyk/Code/2026-12-20T14:01:47Z"
+            }
+        }
+    ]
+}
